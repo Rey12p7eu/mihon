@@ -24,7 +24,9 @@ fun LogoHeader(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(
-            painter = painterResource(R.drawable.ic_mihon),
+            // Raster artwork directly: painterResource does not support the
+            // bitmap XML wrapper in R.drawable.ic_mihon and crashes.
+            painter = painterResource(R.drawable.ic_launcher_monochrome_artwork),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
