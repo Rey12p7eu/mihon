@@ -2,9 +2,9 @@ package eu.kanade.presentation.webview
 
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
+import logcat.LogPriority
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import java.io.ByteArrayInputStream
 
