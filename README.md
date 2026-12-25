@@ -1,3 +1,9 @@
+# Mirza Yomi
+
+Mirza Yomi adalah fork dari [Mihon](https://github.com/mihonapp/mihon) (aplikasi baca manga Android open source, lisensi Apache-2.0) dengan nama aplikasi dan package yang dibedakan agar bisa dipasang berdampingan dengan Mihon asli. Seluruh kredit pengembangan tetap milik proyek Mihon dan para kontributornya; README asli Mihon ada di bawah ini.
+
+---
+
 <div align="center">
 
 <a href="https://mihon.app">
