@@ -53,18 +53,36 @@ class NetworkHelper(
         }
 
         when (preferences.dohProvider.get()) {
-            PREF_DOH_CLOUDFLARE -> builder.dohCloudflare()
-            PREF_DOH_GOOGLE -> builder.dohGoogle()
-            PREF_DOH_ADGUARD -> builder.dohAdGuard()
-            PREF_DOH_QUAD9 -> builder.dohQuad9()
-            PREF_DOH_ALIDNS -> builder.dohAliDNS()
-            PREF_DOH_DNSPOD -> builder.dohDNSPod()
-            PREF_DOH_360 -> builder.doh360()
-            PREF_DOH_QUAD101 -> builder.dohQuad101()
-            PREF_DOH_MULLVAD -> builder.dohMullvad()
-            PREF_DOH_CONTROLD -> builder.dohControlD()
-            PREF_DOH_NJALLA -> builder.dohNajalla()
-            PREF_DOH_SHECAN -> builder.dohShecan()
+            PREF_DNS_GOOGLE -> builder.dohGoogle()
+            PREF_DNS_CLOUDFLARE -> builder.dohCloudflare()
+            PREF_DNS_ADGUARD -> builder.dohAdGuard()
+            PREF_DNS_DNSWATCH -> builder.dohDNSWatch()
+            PREF_DNS_QUAD9 -> builder.dohQuad9()
+            PREF_DNS_DNSSB -> builder.dohDnsSb()
+            PREF_DNS_CANADIAN_SHIELD -> builder.dohCanadianShield()
+            PREF_DNS_TIAR -> builder.dohTiar()
+            PREF_DNS_CUSTOM -> {
+                // Invalid URL/IPs are ignored (system DNS) so a bad entry
+                // can never break the app.
+                val bootstrapIps = preferences.customDnsBootstrapIps.get()
+                    .split(",")
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                builder.addCustomDns(preferences.customDnsUrl.get(), bootstrapIps)
+            }
+            PREF_DNS_ADGUARD_DNS -> builder.dohAdGuardDnsCom()
+            PREF_DNS_CENSURFRIDNS_ANYCAST -> builder.dohCensurfridnsAnycast()
+            PREF_DNS_CENSURFRIDNS_UNICAST -> builder.dohCensurfridnsUnicast()
+            PREF_DNS_CONTROLD_HAGEZI_PRO -> builder.dohControlDHageziPro()
+            PREF_DNS_CONTROLD_P2 -> builder.dohControlDP2()
+            PREF_DNS_MULLVAD -> builder.dohMullvad()
+            PREF_DNS_MULLVAD_ADBLOCK -> builder.dohMullvadAdblock()
+            PREF_DNS_MULLVAD_BASE -> builder.dohMullvadBase()
+            PREF_DNS_MULLVAD_EXTENDED -> builder.dohMullvadExtended()
+            PREF_DNS_MULLVAD_FAMILY -> builder.dohMullvadFamily()
+            PREF_DNS_MULLVAD_ALL -> builder.dohMullvadAll()
+            PREF_DNS_ZFYSORA -> builder.dohZfysora()
+            PREF_DNS_ANTIIKLAN -> builder.dohAntiIklan()
             else -> builder
         }
     }
@@ -75,6 +93,27 @@ class NetworkHelper(
                 CloudflareInterceptor(context, cookieJar, scope, ::defaultUserAgentProvider),
             )
             .build()
+    }
+
+    /**
+     * Whether a DNS-over-HTTPS provider is selected (and, for Custom, usable).
+     * The in-app browser forces its requests through [webViewClient] only then.
+     */
+    val isDnsEnabled: Boolean
+        get() = when (preferences.dohProvider.get()) {
+            PREF_DNS_NONE -> false
+            PREF_DNS_CUSTOM -> isValidCustomDnsUrl(preferences.customDnsUrl.get())
+            in PREF_DNS_GOOGLE..PREF_DNS_ANTIIKLAN -> true
+            else -> false
+        }
+
+    /**
+     * Client for the in-app browser (WebView) requests. Same DNS-over-HTTPS
+     * configuration as [client], but without the Cloudflare interceptor:
+     * intercepting a WebView request must never spawn another WebView.
+     */
+    val webViewClient: OkHttpClient by lazy {
+        clientBuilder().build()
     }
 
     /**

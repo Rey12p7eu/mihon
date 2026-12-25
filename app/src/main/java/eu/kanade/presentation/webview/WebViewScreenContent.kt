@@ -7,6 +7,7 @@ import android.webkit.JsPromptResult
 import android.webkit.JsResult
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -50,6 +51,7 @@ import eu.kanade.tachiyomi.util.system.setDefaultSettings
 import eu.kanade.tachiyomi.util.system.setUserAgent
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.launch
+import mihon.app.di.appGraph
 import logcat.LogPriority
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.ArrowBack
@@ -111,6 +113,9 @@ fun WebViewScreenContent(
 
     val headersHost = remember { url.toUri().host }
 
+    val context = LocalContext.current
+    val networkHelper = remember { context.appGraph.networkHelper }
+
     val webClient = remember {
         object : AccompanistWebViewClient() {
             override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
@@ -162,6 +167,19 @@ fun WebViewScreenContent(
                 }
 
                 return false
+            }
+
+            override fun shouldInterceptRequest(
+                view: WebView,
+                request: WebResourceRequest,
+            ): WebResourceResponse? {
+                // Force the in-app browser through the DNS provider selected
+                // in Settings; WebView would otherwise use the system DNS.
+                if (networkHelper.isDnsEnabled) {
+                    WebViewDnsInterceptor.intercept(networkHelper.webViewClient, request)
+                        ?.let { return it }
+                }
+                return super.shouldInterceptRequest(view, request)
             }
 
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {

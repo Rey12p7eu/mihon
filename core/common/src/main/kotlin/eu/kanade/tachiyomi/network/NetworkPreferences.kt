@@ -25,7 +25,17 @@ class NetworkPreferences(
         isDebugBuild,
     )
 
-    val dohProvider: Preference<Int> = preferenceStore.getInt("doh_provider", -1)
+    // Values match Mirza Stream's dns_key (see DohProviders.kt); 0 = system DNS.
+    val dohProvider: Preference<Int> = preferenceStore.getInt("doh_provider", PREF_DNS_NONE)
+
+    // Only used when dohProvider == PREF_DNS_CUSTOM.
+    val customDnsUrl: Preference<String> = preferenceStore.getString("custom_dns_url", "")
+
+    // Comma-separated bootstrap IPs used to reach the custom DoH server. Optional.
+    val customDnsBootstrapIps: Preference<String> = preferenceStore.getString(
+        "custom_dns_bootstrap_ips",
+        "",
+    )
 
     val defaultUserAgent: Preference<String> = preferenceStore.getString(
         "default_user_agent",

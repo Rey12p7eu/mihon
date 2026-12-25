@@ -22,18 +22,29 @@ import androidx.core.net.toUri
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.network.NetworkPreferences
-import eu.kanade.tachiyomi.network.PREF_DOH_360
-import eu.kanade.tachiyomi.network.PREF_DOH_ADGUARD
-import eu.kanade.tachiyomi.network.PREF_DOH_ALIDNS
-import eu.kanade.tachiyomi.network.PREF_DOH_CLOUDFLARE
-import eu.kanade.tachiyomi.network.PREF_DOH_CONTROLD
-import eu.kanade.tachiyomi.network.PREF_DOH_DNSPOD
-import eu.kanade.tachiyomi.network.PREF_DOH_GOOGLE
-import eu.kanade.tachiyomi.network.PREF_DOH_MULLVAD
-import eu.kanade.tachiyomi.network.PREF_DOH_NJALLA
-import eu.kanade.tachiyomi.network.PREF_DOH_QUAD101
-import eu.kanade.tachiyomi.network.PREF_DOH_QUAD9
-import eu.kanade.tachiyomi.network.PREF_DOH_SHECAN
+import eu.kanade.tachiyomi.network.PREF_DNS_NONE
+import eu.kanade.tachiyomi.network.PREF_DNS_GOOGLE
+import eu.kanade.tachiyomi.network.PREF_DNS_CLOUDFLARE
+import eu.kanade.tachiyomi.network.PREF_DNS_ADGUARD
+import eu.kanade.tachiyomi.network.PREF_DNS_DNSWATCH
+import eu.kanade.tachiyomi.network.PREF_DNS_QUAD9
+import eu.kanade.tachiyomi.network.PREF_DNS_DNSSB
+import eu.kanade.tachiyomi.network.PREF_DNS_CANADIAN_SHIELD
+import eu.kanade.tachiyomi.network.PREF_DNS_TIAR
+import eu.kanade.tachiyomi.network.PREF_DNS_CUSTOM
+import eu.kanade.tachiyomi.network.PREF_DNS_ADGUARD_DNS
+import eu.kanade.tachiyomi.network.PREF_DNS_CENSURFRIDNS_ANYCAST
+import eu.kanade.tachiyomi.network.PREF_DNS_CENSURFRIDNS_UNICAST
+import eu.kanade.tachiyomi.network.PREF_DNS_CONTROLD_HAGEZI_PRO
+import eu.kanade.tachiyomi.network.PREF_DNS_CONTROLD_P2
+import eu.kanade.tachiyomi.network.PREF_DNS_MULLVAD
+import eu.kanade.tachiyomi.network.PREF_DNS_MULLVAD_ADBLOCK
+import eu.kanade.tachiyomi.network.PREF_DNS_MULLVAD_BASE
+import eu.kanade.tachiyomi.network.PREF_DNS_MULLVAD_EXTENDED
+import eu.kanade.tachiyomi.network.PREF_DNS_MULLVAD_FAMILY
+import eu.kanade.tachiyomi.network.PREF_DNS_MULLVAD_ALL
+import eu.kanade.tachiyomi.network.PREF_DNS_ZFYSORA
+import eu.kanade.tachiyomi.network.PREF_DNS_ANTIIKLAN
 import eu.kanade.tachiyomi.util.system.isReleaseBuildType
 import eu.kanade.tachiyomi.util.system.isShizukuInstalled
 import eu.kanade.tachiyomi.util.system.powerManager
@@ -204,6 +215,7 @@ data object SettingsAdvancedScreen : SearchableSettings {
 
         val userAgentPref = networkPreferences.defaultUserAgent
         val userAgent by userAgentPref.collectAsState()
+        val dohProvider by networkPreferences.dohProvider.collectAsState()
 
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.label_network),
@@ -240,21 +252,53 @@ data object SettingsAdvancedScreen : SearchableSettings {
                 Preference.PreferenceItem.ListPreference(
                     preference = networkPreferences.dohProvider,
                     entries = mapOf(
-                        -1 to stringResource(MR.strings.disabled),
-                        PREF_DOH_CLOUDFLARE to "Cloudflare",
-                        PREF_DOH_GOOGLE to "Google",
-                        PREF_DOH_ADGUARD to "AdGuard",
-                        PREF_DOH_QUAD9 to "Quad9",
-                        PREF_DOH_ALIDNS to "AliDNS",
-                        PREF_DOH_DNSPOD to "DNSPod",
-                        PREF_DOH_360 to "360",
-                        PREF_DOH_QUAD101 to "Quad 101",
-                        PREF_DOH_MULLVAD to "Mullvad",
-                        PREF_DOH_CONTROLD to "Control D",
-                        PREF_DOH_NJALLA to "Njalla",
-                        PREF_DOH_SHECAN to "Shecan",
+                        PREF_DNS_NONE to stringResource(MR.strings.disabled),
+                        PREF_DNS_GOOGLE to "Google",
+                        PREF_DNS_CLOUDFLARE to "Cloudflare",
+                        PREF_DNS_ADGUARD to "AdGuard",
+                        PREF_DNS_DNSWATCH to "DNS.WATCH",
+                        PREF_DNS_QUAD9 to "Quad9",
+                        PREF_DNS_DNSSB to "DNS.SB",
+                        PREF_DNS_CANADIAN_SHIELD to "Canadian Shield",
+                        PREF_DNS_TIAR to "Tiar",
+                        PREF_DNS_CUSTOM to "Custom",
+                        PREF_DNS_ADGUARD_DNS to "AdGuard DNS",
+                        PREF_DNS_CENSURFRIDNS_ANYCAST to "Censurfridns Anycast",
+                        PREF_DNS_CENSURFRIDNS_UNICAST to "Censurfridns Unicast",
+                        PREF_DNS_CONTROLD_HAGEZI_PRO to "ControlD Hagezi Pro",
+                        PREF_DNS_CONTROLD_P2 to "ControlD p2",
+                        PREF_DNS_MULLVAD to "Mullvad",
+                        PREF_DNS_MULLVAD_ADBLOCK to "Mullvad Adblock",
+                        PREF_DNS_MULLVAD_BASE to "Mullvad Base",
+                        PREF_DNS_MULLVAD_EXTENDED to "Mullvad Extended",
+                        PREF_DNS_MULLVAD_FAMILY to "Mullvad Family",
+                        PREF_DNS_MULLVAD_ALL to "Mullvad All",
+                        PREF_DNS_ZFYSORA to "Zfysora",
+                        PREF_DNS_ANTIIKLAN to "AntiIklan",
                     ),
                     title = stringResource(MR.strings.pref_dns_over_https),
+                    onValueChanged = {
+                        context.toast(MR.strings.requires_app_restart)
+                        true
+                    },
+                ),
+                Preference.PreferenceItem.EditTextPreference(
+                    preference = networkPreferences.customDnsUrl,
+                    title = "Custom DNS URL",
+                    subtitle = "DoH URL, e.g. https://doh.example.com/dns-query. " +
+                        "Only used when DNS is set to Custom.",
+                    visible = dohProvider == PREF_DNS_CUSTOM,
+                    onValueChanged = {
+                        context.toast(MR.strings.requires_app_restart)
+                        true
+                    },
+                ),
+                Preference.PreferenceItem.EditTextPreference(
+                    preference = networkPreferences.customDnsBootstrapIps,
+                    title = "Custom DNS bootstrap IPs",
+                    subtitle = "Comma-separated IPs used to reach the DoH server, " +
+                        "e.g. 1.1.1.1, 8.8.8.8. Optional. Only used when DNS is set to Custom.",
+                    visible = dohProvider == PREF_DNS_CUSTOM,
                     onValueChanged = {
                         context.toast(MR.strings.requires_app_restart)
                         true
