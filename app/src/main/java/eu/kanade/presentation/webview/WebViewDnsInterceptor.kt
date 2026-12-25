@@ -46,22 +46,23 @@ object WebViewDnsInterceptor {
         if (url.scheme != "http" && url.scheme != "https") return null
         if (!request.method.equals("GET", ignoreCase = true)) return null
 
-        val okRequest = Request.Builder()
-            .url(url.toString())
-            .apply {
-                request.requestHeaders.forEach { (name, value) ->
-                    if (name.lowercase() !in STRIPPED_HEADERS) {
-                        try {
-                            header(name, value)
-                        } catch (_: IllegalArgumentException) {
-                            // Skip headers OkHttp rejects instead of failing the load.
+        return try {
+            // Building the request can throw for URLs OkHttp rejects; it must
+            // stay inside the try so a bad URL can never crash the app.
+            val okRequest = Request.Builder()
+                .url(url.toString())
+                .apply {
+                    request.requestHeaders.forEach { (name, value) ->
+                        if (name.lowercase() !in STRIPPED_HEADERS) {
+                            try {
+                                header(name, value)
+                            } catch (_: IllegalArgumentException) {
+                                // Skip headers OkHttp rejects instead of failing the load.
+                            }
                         }
                     }
                 }
-            }
-            .build()
-
-        return try {
+                .build()
             val response = client.newCall(okRequest).execute()
             val body = response.body
             val contentType = body.contentType()
