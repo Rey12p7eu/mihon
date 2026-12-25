@@ -69,6 +69,7 @@ class NetworkHelper(
                     .map { it.trim() }
                     .filter { it.isNotEmpty() }
                 builder.addCustomDns(preferences.customDnsUrl.get(), bootstrapIps)
+                builder
             }
             PREF_DNS_ADGUARD_DNS -> builder.dohAdGuardDnsCom()
             PREF_DNS_CENSURFRIDNS_ANYCAST -> builder.dohCensurfridnsAnycast()
