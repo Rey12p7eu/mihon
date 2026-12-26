@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 object MirzaYomiTokens {
+    val Black = Color(0xFF000000)
     val Navy = Color(0xFF10182B)
     val NavyRaised = Color(0xFF18233C)
     val NavyMuted = Color(0xFF24304D)
