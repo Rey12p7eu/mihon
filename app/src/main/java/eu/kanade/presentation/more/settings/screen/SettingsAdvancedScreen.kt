@@ -84,7 +84,6 @@ import eu.kanade.tachiyomi.util.system.powerManager
 import eu.kanade.tachiyomi.util.system.setDefaultSettings
 import eu.kanade.tachiyomi.util.system.startActivityOrToast
 import eu.kanade.tachiyomi.util.system.toast
-import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -104,6 +103,7 @@ import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
+import java.io.File
 
 @Serializable
 data object SettingsAdvancedScreen : SearchableSettings {
@@ -291,30 +291,30 @@ data object SettingsAdvancedScreen : SearchableSettings {
                         DnsPreference(
                             value = dohProvider,
                             entries = mapOf(
-                        PREF_DNS_NONE to "None",
-                        PREF_DNS_GOOGLE to "Google",
-                        PREF_DNS_CLOUDFLARE to "Cloudflare",
-                        PREF_DNS_ADGUARD to "AdGuard",
-                        PREF_DNS_DNSWATCH to "DNS.WATCH",
-                        PREF_DNS_QUAD9 to "Quad9",
-                        PREF_DNS_DNSSB to "DNS.SB",
-                        PREF_DNS_CANADIAN_SHIELD to "Canadian Shield",
-                        PREF_DNS_TIAR to "Tiar",
-                        PREF_DNS_CUSTOM to "Custom",
-                        PREF_DNS_ADGUARD_DNS to "AdGuard DNS",
-                        PREF_DNS_CENSURFRIDNS_ANYCAST to "Censurfridns Anycast",
-                        PREF_DNS_CENSURFRIDNS_UNICAST to "Censurfridns Unicast",
-                        PREF_DNS_CONTROLD_HAGEZI_PRO to "ControlD Hagezi Pro",
-                        PREF_DNS_CONTROLD_P2 to "ControlD p2",
-                        PREF_DNS_MULLVAD to "Mullvad",
-                        PREF_DNS_MULLVAD_ADBLOCK to "Mullvad Adblock",
-                        PREF_DNS_MULLVAD_BASE to "Mullvad Base",
-                        PREF_DNS_MULLVAD_EXTENDED to "Mullvad Extended",
-                        PREF_DNS_MULLVAD_FAMILY to "Mullvad Family",
-                        PREF_DNS_MULLVAD_ALL to "Mullvad All",
-                        PREF_DNS_ZFYSORA to "Zfysora",
-                        PREF_DNS_ANTIIKLAN to "AntiIklan",
-                    ),
+                                PREF_DNS_NONE to "None",
+                                PREF_DNS_GOOGLE to "Google",
+                                PREF_DNS_CLOUDFLARE to "Cloudflare",
+                                PREF_DNS_ADGUARD to "AdGuard",
+                                PREF_DNS_DNSWATCH to "DNS.WATCH",
+                                PREF_DNS_QUAD9 to "Quad9",
+                                PREF_DNS_DNSSB to "DNS.SB",
+                                PREF_DNS_CANADIAN_SHIELD to "Canadian Shield",
+                                PREF_DNS_TIAR to "Tiar",
+                                PREF_DNS_CUSTOM to "Custom",
+                                PREF_DNS_ADGUARD_DNS to "AdGuard DNS",
+                                PREF_DNS_CENSURFRIDNS_ANYCAST to "Censurfridns Anycast",
+                                PREF_DNS_CENSURFRIDNS_UNICAST to "Censurfridns Unicast",
+                                PREF_DNS_CONTROLD_HAGEZI_PRO to "ControlD Hagezi Pro",
+                                PREF_DNS_CONTROLD_P2 to "ControlD p2",
+                                PREF_DNS_MULLVAD to "Mullvad",
+                                PREF_DNS_MULLVAD_ADBLOCK to "Mullvad Adblock",
+                                PREF_DNS_MULLVAD_BASE to "Mullvad Base",
+                                PREF_DNS_MULLVAD_EXTENDED to "Mullvad Extended",
+                                PREF_DNS_MULLVAD_FAMILY to "Mullvad Family",
+                                PREF_DNS_MULLVAD_ALL to "Mullvad All",
+                                PREF_DNS_ZFYSORA to "Zfysora",
+                                PREF_DNS_ANTIIKLAN to "AntiIklan",
+                            ),
                             onSave = {
                                 networkPreferences.dohProvider.set(it)
                                 context.toast(MR.strings.requires_app_restart)
@@ -499,7 +499,6 @@ data object SettingsAdvancedScreen : SearchableSettings {
         )
     }
 }
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

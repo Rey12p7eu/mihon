@@ -83,17 +83,17 @@ fun TabbedScreen(
                     )
                 }
                 SearchToolbar(
-                titleContent = {
-                    Text(
-                        text = title ?: stringResource(titleRes),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                },
-                searchEnabled = searchEnabled,
-                searchQuery = if (searchEnabled) searchQuery else null,
-                onChangeSearchQuery = onChangeSearchQuery,
-                actions = { AppBarActions(tab.actions) },
+                    titleContent = {
+                        Text(
+                            text = title ?: stringResource(titleRes),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    },
+                    searchEnabled = searchEnabled,
+                    searchQuery = if (searchEnabled) searchQuery else null,
+                    onChangeSearchQuery = onChangeSearchQuery,
+                    actions = { AppBarActions(tab.actions) },
                 )
             }
         },
@@ -116,7 +116,9 @@ fun TabbedScreen(
                     Tab(
                         selected = state.currentPage == index,
                         onClick = { scope.launch { state.animateScrollToPage(index) } },
-                        text = { TabText(text = tab.title ?: stringResource(tab.titleRes), badgeCount = tab.badgeNumber) },
+                        text = {
+                            TabText(text = tab.title ?: stringResource(tab.titleRes), badgeCount = tab.badgeNumber)
+                        },
                         selectedContentColor = MaterialTheme.colorScheme.primary,
                         unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
