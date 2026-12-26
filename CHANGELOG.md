@@ -12,6 +12,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 
 ## [Unreleased]
 ### Changed
+- Global search now defaults to all sources instead of pinned ones
 - The default background is now black, and chapters open in downward scrolling mode by default
 - The launcher icon book is smaller with more navy space around it
 - The Koleksi, Update, Riwayat, and Jelajah headers show the Mirza Yomi logo and name at their original size, with a divider above the bottom navigation

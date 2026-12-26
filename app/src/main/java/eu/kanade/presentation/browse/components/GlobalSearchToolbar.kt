@@ -29,9 +29,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.DoneAll
 import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.Keep
-import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.padding
-import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
 fun GlobalSearchToolbar(
@@ -89,7 +87,7 @@ fun GlobalSearchToolbar(
                         )
                     },
                     label = {
-                        Text(text = stringResource(MR.strings.pinned_sources))
+                        Text(text = "Disematkan")
                     },
                 )
                 FilterChip(
@@ -104,7 +102,7 @@ fun GlobalSearchToolbar(
                         )
                     },
                     label = {
-                        Text(text = stringResource(MR.strings.all))
+                        Text(text = "Semua")
                     },
                 )
 
@@ -123,7 +121,7 @@ fun GlobalSearchToolbar(
                     )
                 },
                 label = {
-                    Text(text = stringResource(MR.strings.has_results))
+                    Text(text = "Ada hasil")
                 },
             )
         }
