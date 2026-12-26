@@ -25,6 +25,7 @@ import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.MirzaYomiBrandHeader
+import eu.kanade.presentation.components.MirzaYomiHeaderDivider
 import eu.kanade.presentation.components.MirzaYomiHeaderTitle
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.MangaBottomActionMenu
@@ -171,7 +172,7 @@ private fun UpdatesAppBar(
     scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.background(MaterialTheme.colorScheme.surface)) {
+    Column(modifier = modifier.background(MaterialTheme.colorScheme.surfaceContainerLow)) {
         if (actionModeCounter == 0) {
             MirzaYomiBrandHeader()
         }
@@ -226,11 +227,13 @@ private fun UpdatesAppBar(
                     )
                 }
             },
+            backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
             isActionMode = actionModeCounter > 0,
             onCancelActionMode = onCancelActionMode,
             scrollBehavior = scrollBehavior,
             windowInsets = if (actionModeCounter == 0) WindowInsets(0, 0, 0, 0) else null,
         )
+        MirzaYomiHeaderDivider()
     }
 }
 

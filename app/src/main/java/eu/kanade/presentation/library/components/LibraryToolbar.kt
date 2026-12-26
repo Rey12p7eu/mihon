@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.MirzaYomiBrandHeader
+import eu.kanade.presentation.components.MirzaYomiHeaderDivider
 import eu.kanade.presentation.components.MirzaYomiHeaderTitle
 import eu.kanade.presentation.components.SearchToolbar
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -75,7 +76,7 @@ private fun LibraryRegularToolbar(
     scrollBehavior: TopAppBarScrollBehavior?,
 ) {
     val pillAlpha = if (isSystemInDarkTheme()) 0.12f else 0.08f
-    Column(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
+    Column(modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow)) {
         MirzaYomiBrandHeader()
         SearchToolbar(
             titleContent = {
@@ -124,9 +125,11 @@ private fun LibraryRegularToolbar(
                     ),
                 )
             },
+            backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
             scrollBehavior = scrollBehavior,
             windowInsets = WindowInsets(0, 0, 0, 0),
         )
+        MirzaYomiHeaderDivider()
     }
 }
 

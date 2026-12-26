@@ -173,8 +173,8 @@ fun HomeScreen() {
             navigationSuiteType = navigationSuiteType,
             state = navigationSuiteState,
             navigationSuiteColors = NavigationSuiteDefaults.colors(
-                navigationBarContainerColor = MaterialTheme.colorScheme.surface,
-                navigationRailContainerColor = MaterialTheme.colorScheme.surface,
+                navigationBarContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                navigationRailContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             ),
             navigationItemVerticalArrangement = Arrangement.Center,
             navigationItems = {

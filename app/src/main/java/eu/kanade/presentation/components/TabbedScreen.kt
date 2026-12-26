@@ -46,7 +46,7 @@ fun TabbedScreen(
             val tab = tabs[state.currentPage]
             val searchEnabled = tab.searchEnabled
 
-            Column(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
+            Column(modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow)) {
                 MirzaYomiBrandHeader()
                 SearchToolbar(
                     titleContent = {
@@ -56,8 +56,10 @@ fun TabbedScreen(
                     searchQuery = if (searchEnabled) searchQuery else null,
                     onChangeSearchQuery = onChangeSearchQuery,
                     actions = { AppBarActions(tab.actions) },
+                    backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     windowInsets = WindowInsets(0, 0, 0, 0),
                 )
+                MirzaYomiHeaderDivider()
             }
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
@@ -72,7 +74,7 @@ fun TabbedScreen(
             PrimaryTabRow(
                 selectedTabIndex = state.currentPage,
                 modifier = Modifier.zIndex(1f),
-                containerColor = MaterialTheme.colorScheme.surface,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 contentColor = MaterialTheme.colorScheme.primary,
             ) {
                 tabs.forEachIndexed { index, tab ->

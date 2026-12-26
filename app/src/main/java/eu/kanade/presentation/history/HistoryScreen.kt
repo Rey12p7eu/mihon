@@ -21,6 +21,7 @@ import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.MirzaYomiBrandHeader
+import eu.kanade.presentation.components.MirzaYomiHeaderDivider
 import eu.kanade.presentation.components.MirzaYomiHeaderTitle
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.presentation.components.relativeDateText
@@ -54,7 +55,7 @@ fun HistoryScreen(
 ) {
     Scaffold(
         topBar = { scrollBehavior ->
-            Column(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
+            Column(modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow)) {
                 MirzaYomiBrandHeader()
                 SearchToolbar(
                     titleContent = { MirzaYomiHeaderTitle(title = "Riwayat") },
@@ -73,9 +74,11 @@ fun HistoryScreen(
                             ),
                         )
                     },
+                    backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     scrollBehavior = scrollBehavior,
                     windowInsets = WindowInsets(0, 0, 0, 0),
                 )
+                MirzaYomiHeaderDivider()
             }
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
