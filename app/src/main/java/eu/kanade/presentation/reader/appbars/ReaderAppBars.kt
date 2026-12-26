@@ -125,10 +125,12 @@ fun ReaderAppBars(
                 ) {
                     AnimatedVisibility(
                         visible = visible,
-                        enter = slideInHorizontally(readerBarsSlideAnimationSpec) { if (sliderOnLeft) -it else it } +
-                            fadeIn(readerBarsFadeAnimationSpec),
-                        exit = slideOutHorizontally(readerBarsSlideAnimationSpec) { if (sliderOnLeft) -it else it } +
-                            fadeOut(readerBarsFadeAnimationSpec),
+                        enter = slideInHorizontally(readerBarsSlideAnimationSpec) {
+                            if (sliderOnLeft) -it else it
+                        } + fadeIn(readerBarsFadeAnimationSpec),
+                        exit = slideOutHorizontally(readerBarsSlideAnimationSpec) {
+                            if (sliderOnLeft) -it else it
+                        } + fadeOut(readerBarsFadeAnimationSpec),
                     ) {
                         Row {
                             Spacer(modifier = Modifier.width(MaterialTheme.padding.small))
