@@ -43,6 +43,7 @@ fun extensionsTab(
     }
 
     return TabContent(
+        title = "Ekstensi",
         titleRes = MR.strings.label_extensions,
         badgeNumber = updatesCount.takeIf { it > 0 },
         searchEnabled = true,

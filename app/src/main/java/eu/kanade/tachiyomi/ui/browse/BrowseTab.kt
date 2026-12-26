@@ -38,6 +38,7 @@ fun BrowseTab() {
 
     TabbedScreen(
         titleRes = MR.strings.browse,
+        title = "Jelajah",
         tabs = tabs,
         state = state,
         searchQuery = extensionsSearchQuery,

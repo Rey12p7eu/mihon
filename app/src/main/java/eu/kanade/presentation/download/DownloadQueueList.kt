@@ -355,6 +355,8 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
                 )
                 LinearProgressIndicator(
                     progress = { animatedProgress },
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = MaterialTheme.padding.extraSmall),

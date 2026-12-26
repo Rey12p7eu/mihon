@@ -156,6 +156,7 @@ fun MangaScreen(
         onTagSearch = { performGenreSearch(navigator, resultEventBus, it, viewModel.source!!) },
         onFilterButtonClicked = viewModel::showSettingsDialog,
         onRefresh = viewModel::fetchAllFromSource,
+        nextChapter = viewModel.getNextUnreadChapter(),
         onContinueReading = { continueReading(context, viewModel.getNextUnreadChapter()) },
         onSearch = { query, global -> performSearch(navigator, resultEventBus, query, global) },
         onCoverClicked = viewModel::showCoverDialog,

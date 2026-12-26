@@ -28,6 +28,7 @@ fun sourcesTab(): TabContent {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     return TabContent(
+        title = "Sumber",
         titleRes = MR.strings.label_sources,
         actions = listOf(
             AppBar.Action(
@@ -49,6 +50,7 @@ fun sourcesTab(): TabContent {
                     navigator.push(BrowseSourceRoute(source.id, listing.query))
                 },
                 onClickPin = viewModel::togglePin,
+                onGlobalSearchClicked = { navigator.push(GlobalSearchRoute()) },
                 onLongClickItem = viewModel::showSourceDialog,
             )
 

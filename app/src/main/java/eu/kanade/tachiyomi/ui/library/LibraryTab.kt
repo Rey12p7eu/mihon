@@ -83,7 +83,7 @@ fun LibraryTab() {
     Scaffold(
         topBar = { scrollBehavior ->
             val title = state.getToolbarTitle(
-                defaultTitle = stringResource(MR.strings.label_library),
+                defaultTitle = "Koleksi",
                 defaultCategoryTitle = stringResource(MR.strings.label_default),
                 page = state.coercedActiveCategoryIndex,
             )

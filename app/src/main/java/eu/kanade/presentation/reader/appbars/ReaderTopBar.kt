@@ -2,6 +2,7 @@ package eu.kanade.presentation.reader.appbars
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
@@ -45,6 +46,11 @@ fun ReaderTopBar(
                                 MaterialSymbols.RoundedFilled.Bookmark
                             } else {
                                 MaterialSymbols.Rounded.Bookmark
+                            },
+                            iconTint = if (bookmarked) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
                             },
                             onClick = onToggleBookmarked,
                         ),

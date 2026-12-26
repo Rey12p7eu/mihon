@@ -3,7 +3,6 @@ package eu.kanade.presentation.reader.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,13 +15,12 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalSlider
 import androidx.compose.material3.rememberSliderState
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -43,6 +41,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.theme.MirzaYomiTokens
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.SkipNext
@@ -103,13 +102,12 @@ fun ChapterNavigator(
     val isTabletUi = isTabletUi()
     val mainAxisPadding = if (isTabletUi) 24.dp else 8.dp
 
-    // Match with toolbar background color set in ReaderActivity
-    val backgroundColor = MaterialTheme.colorScheme
-        .surfaceColorAtElevation(3.dp)
-        .copy(alpha = if (isSystemInDarkTheme()) 0.9f else 0.95f)
+    val backgroundColor = MirzaYomiTokens.Navy.copy(alpha = 0.97f)
     val buttonColor = IconButtonDefaults.filledIconButtonColors(
         containerColor = backgroundColor,
+        contentColor = MirzaYomiTokens.Paper,
         disabledContainerColor = backgroundColor,
+        disabledContentColor = MirzaYomiTokens.Paper.copy(alpha = 0.38f),
     )
 
     val onPageChange: (Int) -> Unit = { onPageIndexChange(it - 1) }
@@ -204,7 +202,7 @@ fun HorizontalChapterNavigator(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(contentAlignment = Alignment.CenterEnd) {
-                            Text(text = currentPage.toString())
+                            Text(text = currentPage.toString(), color = MirzaYomiTokens.Paper)
                             // Taking up full length so the slider doesn't shift when 'currentPage' length changes
                             Text(text = totalPages.toString(), color = Color.Transparent)
                         }
@@ -217,9 +215,14 @@ fun HorizontalChapterNavigator(
                             onValueChange = { onPageChange(it.roundToInt()) },
                             onValueChangeFinished = onPageChangeFinished,
                             interactionSource = interactionSource,
+                            colors = SliderDefaults.colors(
+                                thumbColor = MirzaYomiTokens.Accent,
+                                activeTrackColor = MirzaYomiTokens.Accent,
+                                inactiveTrackColor = MirzaYomiTokens.Paper.copy(alpha = 0.35f),
+                            ),
                         )
 
-                        Text(text = totalPages.toString())
+                        Text(text = totalPages.toString(), color = MirzaYomiTokens.Paper)
                     }
                 }
             } else {
@@ -286,7 +289,7 @@ fun VerticalChapterNavigator(
                     .padding(vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(text = currentPage.toString())
+                Text(text = currentPage.toString(), color = MirzaYomiTokens.Paper)
 
                 VerticalSlider(
                     state = state,
@@ -296,9 +299,14 @@ fun VerticalChapterNavigator(
                     onValueChange = { onPageChange(it.roundToInt()) },
                     onValueChangeFinished = onPageChangeFinished,
                     interactionSource = interactionSource,
+                    colors = SliderDefaults.colors(
+                        thumbColor = MirzaYomiTokens.Accent,
+                        activeTrackColor = MirzaYomiTokens.Accent,
+                        inactiveTrackColor = MirzaYomiTokens.Paper.copy(alpha = 0.35f),
+                    ),
                 )
 
-                Text(text = totalPages.toString())
+                Text(text = totalPages.toString(), color = MirzaYomiTokens.Paper)
             }
         } else {
             Spacer(Modifier.weight(1f))

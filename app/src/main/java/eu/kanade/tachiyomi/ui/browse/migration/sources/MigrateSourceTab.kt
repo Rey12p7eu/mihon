@@ -23,6 +23,7 @@ fun migrateSourceTab(): TabContent {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     return TabContent(
+        title = "Migrasi",
         titleRes = MR.strings.label_migration,
         actions = listOf(
             AppBar.Action(

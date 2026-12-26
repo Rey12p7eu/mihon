@@ -13,6 +13,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 ### Changed
 - The app icon is now the Mirza Yomi comic book logo
+- Mirza Yomi now uses a navy, white, and red design across Koleksi, Detail, Reader, Jelajah, Unduhan, and DNS settings
 
 ### Added
 - DNS options now match Mirza Stream (including Tiar and a custom DNS server), and the in-app browser uses the selected DNS too

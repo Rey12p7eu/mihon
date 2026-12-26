@@ -1,16 +1,29 @@
 package eu.kanade.tachiyomi.ui.download
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SmallExtendedFloatingActionButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -20,6 +33,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -35,15 +52,21 @@ import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.DropdownMenu
 import eu.kanade.presentation.components.NestedMenuItem
 import eu.kanade.presentation.download.DownloadQueueList
+import eu.kanade.presentation.theme.MirzaYomiTokens
+import eu.kanade.tachiyomi.data.download.model.Download
+import mihon.app.di.appGraph
 import mihon.core.navigation.LocalNavigator
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Sort
 import mihon.icons.materialsymbols.roundedfilled.Pause
+import mihon.icons.materialsymbols.rounded.Download
+import mihon.icons.materialsymbols.roundedfilled.CheckCircle
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.Pill
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.screens.EmptyScreen
 
 @Composable
@@ -85,7 +108,8 @@ fun DownloadQueueScreen() {
                 titleContent = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = stringResource(MR.strings.label_download_queue),
+                            text = "Unduhan",
+                            style = MaterialTheme.typography.headlineMedium,
                             maxLines = 1,
                             modifier = Modifier.weight(1f, false),
                             overflow = TextOverflow.Ellipsis,
@@ -181,58 +205,156 @@ fun DownloadQueueScreen() {
                 scrollBehavior = scrollBehavior,
             )
         },
-        floatingActionButton = {
-            val isRunning by viewModel.isDownloaderRunning.collectAsStateWithLifecycle()
-            SmallExtendedFloatingActionButton(
-                text = {
-                    val id = if (isRunning) {
-                        MR.strings.action_pause
-                    } else {
-                        MR.strings.action_resume
-                    }
-                    Text(text = stringResource(id))
-                },
-                icon = {
-                    val icon = if (isRunning) {
-                        MaterialSymbols.RoundedFilled.Pause
-                    } else {
-                        MaterialSymbols.RoundedFilled.PlayArrow
-                    }
-                    Icon(imageVector = icon, contentDescription = null)
-                },
-                onClick = {
-                    if (isRunning) {
-                        viewModel.pauseDownloads()
-                    } else {
-                        viewModel.startDownloads()
-                    }
-                },
-                expanded = fabExpanded,
-                modifier = Modifier.animateFloatingActionButton(
-                    visible = downloadList.isNotEmpty(),
-                    alignment = Alignment.BottomEnd,
-                ),
-            )
-        },
     ) { contentPadding ->
-        if (downloadList.isEmpty()) {
-            EmptyScreen(
-                stringRes = MR.strings.information_no_downloads,
-                modifier = Modifier.padding(contentPadding),
-            )
-            return@Scaffold
-        }
+        val context = LocalContext.current
+        val downloadPreferences = remember { context.appGraph.downloadPreferences }
+        val onlyWifi by downloadPreferences.downloadOnlyOverWifi.collectAsState()
+        val isRunning by viewModel.isDownloaderRunning.collectAsStateWithLifecycle()
+        val completed = downloadList.flatMap { it.downloads }
+            .filter { it.status == Download.State.DOWNLOADED }
+        val activeSections = downloadList.map { section ->
+            section.copy(downloads = section.downloads.filter { it.status != Download.State.DOWNLOADED })
+        }.filter { it.downloads.isNotEmpty() }
 
-        DownloadQueueList(
-            sections = downloadList,
-            lazyListState = rememberLazyListState(),
-            contentPadding = contentPadding,
-            onReorder = viewModel::reorder,
-            onMove = viewModel::move,
-            onMoveSeries = viewModel::moveSeries,
-            onCancel = { viewModel.cancel(listOf(it)) },
-            onCancelSeries = viewModel::cancelSeries,
-            modifier = Modifier.nestedScroll(nestedScrollConnection),
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(contentPadding)
+                .padding(horizontal = 16.dp),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = MaterialSymbols.Rounded.Download,
+                    contentDescription = null,
+                )
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    text = "Hanya Wi-Fi",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                Switch(
+                    checked = onlyWifi,
+                    onCheckedChange = { downloadPreferences.downloadOnlyOverWifi.set(it) },
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = Color.White,
+                        checkedTrackColor = MirzaYomiTokens.Accent,
+                        checkedBorderColor = MirzaYomiTokens.Accent,
+                    ),
+                )
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 20.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Antrean",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
+                if (activeSections.isNotEmpty()) {
+                    TextButton(
+                        onClick = {
+                            if (isRunning) viewModel.pauseDownloads() else viewModel.startDownloads()
+                        },
+                    ) {
+                        Icon(
+                            imageVector = if (isRunning) {
+                                MaterialSymbols.RoundedFilled.Pause
+                            } else {
+                                MaterialSymbols.RoundedFilled.PlayArrow
+                            },
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = if (isRunning) "Jeda semua" else "Lanjutkan",
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+
+            if (activeSections.isEmpty() && completed.isEmpty()) {
+                EmptyScreen(
+                    stringRes = MR.strings.information_no_downloads,
+                    modifier = Modifier.weight(1f),
+                )
+            } else {
+                if (activeSections.isNotEmpty()) {
+                    DownloadQueueList(
+                        sections = activeSections,
+                        lazyListState = rememberLazyListState(),
+                        contentPadding = PaddingValues(bottom = 16.dp),
+                        onReorder = viewModel::reorder,
+                        onMove = viewModel::move,
+                        onMoveSeries = viewModel::moveSeries,
+                        onCancel = { viewModel.cancel(listOf(it)) },
+                        onCancelSeries = viewModel::cancelSeries,
+                        modifier = Modifier
+                            .weight(1f)
+                            .nestedScroll(nestedScrollConnection),
+                    )
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
+
+                if (completed.isNotEmpty()) {
+                    Text(
+                        text = "Selesai",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(top = 12.dp, bottom = 8.dp),
+                    )
+                    Column(
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        completed.forEach { download ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = download.manga.title,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = download.chapter.name,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                Icon(
+                                    imageVector = MaterialSymbols.RoundedFilled.CheckCircle,
+                                    contentDescription = "Selesai",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

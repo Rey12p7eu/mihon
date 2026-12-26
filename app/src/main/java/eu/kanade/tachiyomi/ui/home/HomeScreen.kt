@@ -14,7 +14,6 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,7 +26,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
@@ -60,7 +58,6 @@ import soup.compose.material.motion.animation.materialFadeThroughIn
 import soup.compose.material.motion.animation.materialFadeThroughOut
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.pluralStringResource
-import tachiyomi.presentation.core.i18n.stringResource
 
 @Serializable
 sealed interface TopLevelRoute : NavKey {
@@ -77,7 +74,7 @@ sealed interface TopLevelRoute : NavKey {
         override fun options(isSelected: Boolean): TabOptions {
             val image = AnimatedImageVector.animatedVectorResource(R.drawable.animated_library)
             return TabOptions(
-                title = stringResource(MR.strings.label_library),
+                title = "Koleksi",
                 icon = rememberAnimatedVectorPainter(image, isSelected),
             )
         }
@@ -89,7 +86,7 @@ sealed interface TopLevelRoute : NavKey {
         override fun options(isSelected: Boolean): TabOptions {
             val image = AnimatedImageVector.animatedVectorResource(R.drawable.animated_updates)
             return TabOptions(
-                title = stringResource(MR.strings.label_recent_updates),
+                title = "Update",
                 icon = rememberAnimatedVectorPainter(image, isSelected),
             )
         }
@@ -101,7 +98,7 @@ sealed interface TopLevelRoute : NavKey {
         override fun options(isSelected: Boolean): TabOptions {
             val image = AnimatedImageVector.animatedVectorResource(R.drawable.animated_history)
             return TabOptions(
-                title = stringResource(MR.strings.label_recent_manga),
+                title = "Riwayat",
                 icon = rememberAnimatedVectorPainter(image, isSelected),
             )
         }
@@ -114,7 +111,7 @@ sealed interface TopLevelRoute : NavKey {
             val enter = AnimatedImageVector.animatedVectorResource(R.drawable.animated_browse_enter)
             val exit = AnimatedImageVector.animatedVectorResource(R.drawable.animated_browse_exit)
             return TabOptions(
-                title = stringResource(MR.strings.browse),
+                title = "Jelajah",
                 icon = rememberAnimatedVectorPainter(enter, exit, isSelected),
             )
         }
@@ -127,7 +124,7 @@ sealed interface TopLevelRoute : NavKey {
             val enter = AnimatedImageVector.animatedVectorResource(R.drawable.animated_more_enter)
             val exit = AnimatedImageVector.animatedVectorResource(R.drawable.animated_more_exit)
             return TabOptions(
-                title = stringResource(MR.strings.label_more),
+                title = "Lainnya",
                 icon = rememberAnimatedVectorPainter(enter, exit, isSelected),
             )
         }
@@ -162,8 +159,8 @@ fun HomeScreen() {
         navigationSuiteType = navigationSuiteType,
         state = navigationSuiteState,
         navigationSuiteColors = NavigationSuiteDefaults.colors(
-            navigationRailContainerColor = MaterialTheme.colorScheme
-                .surfaceColorAtElevation(3.dp),
+            navigationBarContainerColor = MaterialTheme.colorScheme.surface,
+            navigationRailContainerColor = MaterialTheme.colorScheme.surface,
         ),
         navigationItemVerticalArrangement = Arrangement.Center,
         navigationItems = {
@@ -260,11 +257,21 @@ private fun NavigationSuiteItem(
             Icon(
                 painter = options.icon,
                 contentDescription = options.title,
+                tint = if (selected) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
             )
         },
         label = {
             Text(
                 text = options.title,
+                color = if (selected) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

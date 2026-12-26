@@ -1,0 +1,83 @@
+package eu.kanade.presentation.theme.colorscheme
+
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.ui.graphics.Color
+import eu.kanade.presentation.theme.MirzaYomiTokens
+
+internal object MirzaYomiColorScheme : BaseColorScheme() {
+
+    override val darkScheme = darkColorScheme(
+        primary = MirzaYomiTokens.Accent,
+        onPrimary = Color.White,
+        primaryContainer = MirzaYomiTokens.AccentContainerDark,
+        onPrimaryContainer = Color(0xFFFFDAD6),
+        inversePrimary = MirzaYomiTokens.AccentStrong,
+        secondary = MirzaYomiTokens.Accent,
+        onSecondary = Color.White,
+        secondaryContainer = Color(0xFF2A1724),
+        onSecondaryContainer = Color(0xFFFFDAD6),
+        tertiary = Color(0xFF8FD6A4),
+        onTertiary = Color(0xFF06351A),
+        tertiaryContainer = Color(0xFF174A2B),
+        onTertiaryContainer = Color(0xFFB9F0C9),
+        background = MirzaYomiTokens.Navy,
+        onBackground = MirzaYomiTokens.Paper,
+        surface = MirzaYomiTokens.Navy,
+        onSurface = MirzaYomiTokens.Paper,
+        surfaceVariant = MirzaYomiTokens.NavyRaised,
+        onSurfaceVariant = Color(0xFFC4CAD8),
+        surfaceTint = MirzaYomiTokens.Accent,
+        inverseSurface = MirzaYomiTokens.Paper,
+        inverseOnSurface = MirzaYomiTokens.Navy,
+        error = Color(0xFFFFB4AB),
+        onError = Color(0xFF690005),
+        errorContainer = Color(0xFF93000A),
+        onErrorContainer = Color(0xFFFFDAD6),
+        outline = Color(0xFF8B94A8),
+        outlineVariant = Color(0xFF33405C),
+        scrim = Color.Black,
+        surfaceContainerLowest = Color(0xFF0A101E),
+        surfaceContainerLow = Color(0xFF121C31),
+        surfaceContainer = MirzaYomiTokens.NavyRaised,
+        surfaceContainerHigh = Color(0xFF202D49),
+        surfaceContainerHighest = MirzaYomiTokens.NavyMuted,
+    )
+
+    override val lightScheme = lightColorScheme(
+        primary = MirzaYomiTokens.AccentStrong,
+        onPrimary = Color.White,
+        primaryContainer = MirzaYomiTokens.AccentContainerLight,
+        onPrimaryContainer = Color(0xFF5C120D),
+        inversePrimary = Color(0xFFFFB4AB),
+        secondary = MirzaYomiTokens.AccentStrong,
+        onSecondary = Color.White,
+        secondaryContainer = Color(0xFFFFE9E7),
+        onSecondaryContainer = Color(0xFF7A1710),
+        tertiary = Color(0xFF247A45),
+        onTertiary = Color.White,
+        tertiaryContainer = Color(0xFFC9F2D5),
+        onTertiaryContainer = Color(0xFF07351A),
+        background = MirzaYomiTokens.Paper,
+        onBackground = MirzaYomiTokens.Ink,
+        surface = MirzaYomiTokens.Paper,
+        onSurface = MirzaYomiTokens.Ink,
+        surfaceVariant = MirzaYomiTokens.PaperRaised,
+        onSurfaceVariant = Color(0xFF4B5565),
+        surfaceTint = MirzaYomiTokens.AccentStrong,
+        inverseSurface = MirzaYomiTokens.Navy,
+        inverseOnSurface = MirzaYomiTokens.Paper,
+        error = Color(0xFFB3261E),
+        onError = Color.White,
+        errorContainer = Color(0xFFF9DEDC),
+        onErrorContainer = Color(0xFF410E0B),
+        outline = Color(0xFF737B8C),
+        outlineVariant = Color(0xFFD7DAE2),
+        scrim = Color.Black,
+        surfaceContainerLowest = Color.White,
+        surfaceContainerLow = Color(0xFFF5F5F8),
+        surfaceContainer = MirzaYomiTokens.PaperRaised,
+        surfaceContainerHigh = Color(0xFFE9EBF1),
+        surfaceContainerHighest = Color(0xFFDFE3EC),
+    )
+}
