@@ -100,6 +100,14 @@ android {
 
             matchingFallbacks.addAll(commonMatchingFallbacks)
         }
+        create("beta") {
+            initWith(release)
+
+            applicationIdSuffix = ".beta"
+            versionNameSuffix = "-BETA"
+
+            matchingFallbacks.addAll(commonMatchingFallbacks)
+        }
         create("benchmark") {
             initWith(release)
 
