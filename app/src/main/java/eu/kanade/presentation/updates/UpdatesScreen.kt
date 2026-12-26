@@ -1,7 +1,9 @@
 package eu.kanade.presentation.updates
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,6 +23,9 @@ import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
+import eu.kanade.presentation.components.AppBarTitle
+import eu.kanade.presentation.components.MirzaYomiBrandHeader
+import eu.kanade.presentation.components.MirzaYomiHeaderTitle
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.MangaBottomActionMenu
 import eu.kanade.tachiyomi.data.download.model.Download
@@ -122,10 +127,10 @@ fun UpdateScreen(
                         ) {
                             UpdatesLastUpdatedHeader(lastUpdated = lastUpdated)
                             EmptyScreen(
-                                stringRes = if (hasActiveFilters) {
-                                    MR.strings.error_no_match
+                                message = if (hasActiveFilters) {
+                                    stringResource(MR.strings.error_no_match)
                                 } else {
-                                    MR.strings.information_no_recent
+                                    "Tidak ada update terbaru"
                                 },
                                 modifier = Modifier.weight(1f),
                             )
@@ -166,51 +171,67 @@ private fun UpdatesAppBar(
     scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
 ) {
-    AppBar(
-        modifier = modifier,
-        title = stringResource(MR.strings.label_recent_updates),
-        actions = {
-            AppBarActions(
-                listOf(
-                    AppBar.Action(
-                        title = stringResource(MR.strings.action_filter),
-                        icon = MaterialSymbols.Rounded.FilterList,
-                        iconTint = if (hasFilters) MaterialTheme.colorScheme.active else LocalContentColor.current,
-                        onClick = onFilterClicked,
-                    ),
-                    AppBar.Action(
-                        title = stringResource(MR.strings.action_view_upcoming),
-                        icon = MaterialSymbols.Rounded.CalendarMonth,
-                        onClick = onCalendarClicked,
-                    ),
-                    AppBar.Action(
-                        title = stringResource(MR.strings.action_update_library),
-                        icon = MaterialSymbols.Rounded.Refresh,
-                        onClick = onUpdateLibrary,
-                    ),
-                ),
-            )
-        },
-        actionModeCounter = actionModeCounter,
-        onCancelActionMode = onCancelActionMode,
-        actionModeActions = {
-            AppBarActions(
-                listOf(
-                    AppBar.Action(
-                        title = stringResource(MR.strings.action_select_all),
-                        icon = MaterialSymbols.Rounded.SelectAll,
-                        onClick = onSelectAll,
-                    ),
-                    AppBar.Action(
-                        title = stringResource(MR.strings.action_select_inverse),
-                        icon = MaterialSymbols.Rounded.FlipToBack,
-                        onClick = onInvertSelection,
-                    ),
-                ),
-            )
-        },
-        scrollBehavior = scrollBehavior,
-    )
+    Column(modifier = modifier.background(MaterialTheme.colorScheme.surface)) {
+        if (actionModeCounter == 0) {
+            MirzaYomiBrandHeader()
+        }
+        AppBar(
+            titleContent = {
+                if (actionModeCounter > 0) {
+                    AppBarTitle(actionModeCounter.toString())
+                } else {
+                    MirzaYomiHeaderTitle(title = "Update")
+                }
+            },
+            actions = {
+                if (actionModeCounter > 0) {
+                    AppBarActions(
+                        listOf(
+                            AppBar.Action(
+                                title = stringResource(MR.strings.action_select_all),
+                                icon = MaterialSymbols.Rounded.SelectAll,
+                                onClick = onSelectAll,
+                            ),
+                            AppBar.Action(
+                                title = stringResource(MR.strings.action_select_inverse),
+                                icon = MaterialSymbols.Rounded.FlipToBack,
+                                onClick = onInvertSelection,
+                            ),
+                        ),
+                    )
+                } else {
+                    AppBarActions(
+                        listOf(
+                            AppBar.Action(
+                                title = stringResource(MR.strings.action_filter),
+                                icon = MaterialSymbols.Rounded.FilterList,
+                                iconTint = if (hasFilters) {
+                                    MaterialTheme.colorScheme.active
+                                } else {
+                                    LocalContentColor.current
+                                },
+                                onClick = onFilterClicked,
+                            ),
+                            AppBar.Action(
+                                title = stringResource(MR.strings.action_view_upcoming),
+                                icon = MaterialSymbols.Rounded.CalendarMonth,
+                                onClick = onCalendarClicked,
+                            ),
+                            AppBar.Action(
+                                title = stringResource(MR.strings.action_update_library),
+                                icon = MaterialSymbols.Rounded.Refresh,
+                                onClick = onUpdateLibrary,
+                            ),
+                        ),
+                    )
+                }
+            },
+            isActionMode = actionModeCounter > 0,
+            onCancelActionMode = onCancelActionMode,
+            scrollBehavior = scrollBehavior,
+            windowInsets = if (actionModeCounter == 0) WindowInsets(0, 0, 0, 0) else null,
+        )
+    }
 }
 
 @Composable

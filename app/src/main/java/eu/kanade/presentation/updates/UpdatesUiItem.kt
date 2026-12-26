@@ -69,7 +69,11 @@ internal fun UpdatesLastUpdatedHeader(
             .padding(horizontal = MaterialTheme.padding.medium, vertical = MaterialTheme.padding.small),
     ) {
         Text(
-            text = stringResource(MR.strings.updates_last_update_info, relativeTimeSpanString(lastUpdated)),
+            text = if (lastUpdated <= 0L) {
+                "Koleksi terakhir diperbarui: Belum pernah"
+            } else {
+                "Koleksi terakhir diperbarui: ${relativeTimeSpanString(lastUpdated)}"
+            },
             fontStyle = FontStyle.Italic,
         )
     }

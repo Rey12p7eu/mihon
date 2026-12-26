@@ -1,15 +1,20 @@
 package eu.kanade.presentation.library.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
+import eu.kanade.presentation.components.MirzaYomiBrandHeader
 import eu.kanade.presentation.components.MirzaYomiHeaderTitle
 import eu.kanade.presentation.components.SearchToolbar
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -70,55 +75,59 @@ private fun LibraryRegularToolbar(
     scrollBehavior: TopAppBarScrollBehavior?,
 ) {
     val pillAlpha = if (isSystemInDarkTheme()) 0.12f else 0.08f
-    SearchToolbar(
-        titleContent = {
-            MirzaYomiHeaderTitle(
-                title = title.text,
-                trailingContent = {
-                    if (title.numberOfManga != null) {
-                        Pill(
-                            text = "${title.numberOfManga}",
-                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = pillAlpha),
-                            fontSize = 14.sp,
-                        )
-                    }
-                },
-            )
-        },
-        searchQuery = searchQuery,
-        onChangeSearchQuery = onSearchQueryChange,
-        actions = {
-            val filterTint = if (hasFilters) MaterialTheme.colorScheme.active else LocalContentColor.current
-            AppBarActions(
-                listOf(
-                    AppBar.Action(
-                        title = "Grid/daftar",
-                        icon = MaterialSymbols.RoundedFilled.ViewModule,
-                        onClick = onClickFilter,
+    Column(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
+        MirzaYomiBrandHeader()
+        SearchToolbar(
+            titleContent = {
+                MirzaYomiHeaderTitle(
+                    title = title.text,
+                    trailingContent = {
+                        if (title.numberOfManga != null) {
+                            Pill(
+                                text = "${title.numberOfManga}",
+                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = pillAlpha),
+                                fontSize = 14.sp,
+                            )
+                        }
+                    },
+                )
+            },
+            searchQuery = searchQuery,
+            onChangeSearchQuery = onSearchQueryChange,
+            actions = {
+                val filterTint = if (hasFilters) MaterialTheme.colorScheme.active else LocalContentColor.current
+                AppBarActions(
+                    listOf(
+                        AppBar.Action(
+                            title = "Grid/daftar",
+                            icon = MaterialSymbols.RoundedFilled.ViewModule,
+                            onClick = onClickFilter,
+                        ),
+                        AppBar.Action(
+                            title = stringResource(MR.strings.action_filter),
+                            icon = MaterialSymbols.Rounded.FilterList,
+                            iconTint = filterTint,
+                            onClick = onClickFilter,
+                        ),
+                        AppBar.OverflowAction(
+                            title = stringResource(MR.strings.action_update_library),
+                            onClick = onClickGlobalUpdate,
+                        ),
+                        AppBar.OverflowAction(
+                            title = stringResource(MR.strings.action_update_category),
+                            onClick = onClickRefresh,
+                        ),
+                        AppBar.OverflowAction(
+                            title = stringResource(MR.strings.action_open_random_manga),
+                            onClick = onClickOpenRandomManga,
+                        ),
                     ),
-                    AppBar.Action(
-                        title = stringResource(MR.strings.action_filter),
-                        icon = MaterialSymbols.Rounded.FilterList,
-                        iconTint = filterTint,
-                        onClick = onClickFilter,
-                    ),
-                    AppBar.OverflowAction(
-                        title = stringResource(MR.strings.action_update_library),
-                        onClick = onClickGlobalUpdate,
-                    ),
-                    AppBar.OverflowAction(
-                        title = stringResource(MR.strings.action_update_category),
-                        onClick = onClickRefresh,
-                    ),
-                    AppBar.OverflowAction(
-                        title = stringResource(MR.strings.action_open_random_manga),
-                        onClick = onClickOpenRandomManga,
-                    ),
-                ),
-            )
-        },
-        scrollBehavior = scrollBehavior,
-    )
+                )
+            },
+            scrollBehavior = scrollBehavior,
+            windowInsets = WindowInsets(0, 0, 0, 0),
+        )
+    }
 }
 
 @Composable
