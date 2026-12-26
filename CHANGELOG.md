@@ -12,7 +12,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 
 ## [Unreleased]
 ### Changed
-- The Koleksi and Jelajah headers are more compact and the app icon has more breathing room
+- The Koleksi and Jelajah headers are more compact, with a divider above the bottom navigation
 - The app icon is now the Mirza Yomi comic book logo
 - Mirza Yomi now uses a navy, white, and red design across Koleksi, Detail, Reader, Jelajah, Unduhan, and DNS settings
 
