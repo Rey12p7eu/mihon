@@ -14,7 +14,6 @@ import mihon.icons.materialsymbols.automirroredrounded.Label
 import mihon.icons.materialsymbols.rounded.CloudOff
 import mihon.icons.materialsymbols.rounded.Download
 import mihon.icons.materialsymbols.rounded.Eyeglasses2
-import mihon.icons.materialsymbols.rounded.History
 import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.QueryStats
 import mihon.icons.materialsymbols.rounded.Settings
@@ -76,8 +75,8 @@ fun MoreScreen(
             item {
                 TextPreferenceWidget(
                     title = stringResource(MR.strings.label_recent_manga),
-                    icon = MaterialSymbols.Rounded.History,
-                    onClick = onClickHistory,
+                    icon = null,
+                    onPreferenceClick = onClickHistory,
                 )
             }
             item {
