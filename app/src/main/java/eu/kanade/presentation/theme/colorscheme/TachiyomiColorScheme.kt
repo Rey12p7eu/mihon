@@ -22,8 +22,8 @@ internal object TachiyomiColorScheme : BaseColorScheme() {
         inversePrimary = Color(0xFF4F7A5B),
         secondary = Color(0xFF95C5A3), // Unread badge
         onSecondary = Color(0xFF0E2918), // Unread badge text
-        secondaryContainer = Color(0xFF243B2C), // Navigation bar selector pill & progress
-        onSecondaryContainer = Color(0xFFD5EEDB), // Navigation bar selector icon
+        secondaryContainer = Color(0xFF4F7A5B), // Navigation bar selector pill & progress
+        onSecondaryContainer = Color(0xFFFFFFFF), // Navigation bar selector icon
         tertiary = Color(0xFFB5CFA0), // Downloaded badge
         onTertiary = Color(0xFF1E2D13), // Downloaded badge text
         tertiaryContainer = Color(0xFF344827),
@@ -58,8 +58,8 @@ internal object TachiyomiColorScheme : BaseColorScheme() {
         inversePrimary = Color(0xFF95C5A3),
         secondary = Color(0xFF4F7A5B), // Unread badge
         onSecondary = Color(0xFFFFFFFF), // Unread badge text
-        secondaryContainer = Color(0xFFDAE8DD), // Navigation bar selector pill & progress
-        onSecondaryContainer = Color(0xFF16301F), // Navigation bar selector icon
+        secondaryContainer = Color(0xFF4F7A5B), // Navigation bar selector pill & progress
+        onSecondaryContainer = Color(0xFFFFFFFF), // Navigation bar selector icon
         tertiary = Color(0xFF647D4E), // Downloaded badge
         onTertiary = Color(0xFFFFFFFF), // Downloaded badge text
         tertiaryContainer = Color(0xFFE0EED3),
