@@ -96,7 +96,6 @@ class NetworkHelper(
             .build()
     }
 
-
     /**
      * @deprecated Since extension-lib 1.5
      */
