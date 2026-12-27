@@ -12,9 +12,6 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 
 ## [Unreleased]
 ### Fixed
-- A failed ad redirect in the in-app browser no longer replaces the page being read with an error page; it is dropped with a short notice instead
-- The in-app browser now hides the site name from the network (ECH) when the selected DNS supports it, so sites cut by SNI filtering can load; the error page also gained an open-in-browser button
-- Fixed the in-app browser failing to load some sites through the selected DNS; when a connection is cut it now explains why in Indonesian instead of showing a raw error
 
 ### Changed
 - Global search now defaults to all sources instead of pinned ones
@@ -26,7 +23,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Mirza Yomi now uses a navy, white, and red design across Koleksi, Detail, Reader, Jelajah, Unduhan, and DNS settings
 
 ### Added
-- DNS options now match Mirza Stream (including Tiar and a custom DNS server), and the in-app browser uses the selected DNS too
+- DNS options now match Mirza Stream (including Tiar and a custom DNS server) for source/extension connections; the in-app browser behaves like official Mihon again and follows the WebView network / Android Private DNS
 - Add experimental high quality reader renderer (Settings → Advanced → Use high quality renderer) with better image scaling, page transition animations, dual page view and display cutout handling ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3388](https://github.com/mihonapp/mihon/pull/3388))
   - Match background and transition page colors to the old reader ([@AntsyLich](https://github.com/AntsyLich)) ([#3765](https://github.com/mihonapp/mihon/pull/3765))
   - Support the Fit width, Fit height and Original size scale types and the zoom start position ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3801](https://github.com/mihonapp/mihon/pull/3801))

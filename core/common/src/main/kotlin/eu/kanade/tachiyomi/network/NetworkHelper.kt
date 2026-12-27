@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.network
 
 import android.content.Context
-import android.os.Build
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -97,29 +96,6 @@ class NetworkHelper(
             .build()
     }
 
-    /**
-     * Whether a DNS-over-HTTPS provider is selected (and, for Custom, usable).
-     * The in-app browser forces its requests through [webViewClient] only then.
-     */
-    val isDnsEnabled: Boolean
-        get() = when (preferences.dohProvider.get()) {
-            PREF_DNS_NONE -> false
-            PREF_DNS_CUSTOM -> isValidCustomDnsUrl(preferences.customDnsUrl.get())
-            in PREF_DNS_GOOGLE..PREF_DNS_ANTIIKLAN -> true
-            else -> false
-        }
-
-    /**
-     * Client for the in-app browser (WebView) requests. Same DNS-over-HTTPS
-     * configuration as [client], but without the Cloudflare interceptor:
-     * intercepting a WebView request must never spawn another WebView.
-     */
-    val webViewClient: OkHttpClient by lazy {
-        val client = clientBuilder().build()
-        // Android 17+ applies ECH itself through OkHttp; below that, add it
-        // via standalone Conscrypt so the SNI is not visible to the network.
-        if (Build.VERSION.SDK_INT < 37) client.withEch() else client
-    }
 
     /**
      * @deprecated Since extension-lib 1.5
