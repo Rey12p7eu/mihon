@@ -9,6 +9,8 @@ import okhttp3.Request
 import org.conscrypt.EchRejectedException
 import tachiyomi.core.common.util.system.logcat
 import java.io.ByteArrayInputStream
+import java.io.IOException
+import javax.net.ssl.SSLHandshakeException
 
 /**
  * Forces in-app browser (WebView) requests through the app's OkHttp client so
@@ -76,7 +78,20 @@ object WebViewDnsInterceptor {
         "set-cookie",
     )
 
-    fun intercept(client: OkHttpClient, request: WebResourceRequest): WebResourceResponse? {
+    /**
+     * @param initialHost host of the page the user asked to open.
+     * @param currentPageHost host of the last page that finished loading, if any.
+     * @param onCrossHostFailure called when a main-frame navigation to some
+     * other host (typically an ad redirect) fails and is dropped so the page
+     * being read stays put instead of being replaced by an error page.
+     */
+    fun intercept(
+        client: OkHttpClient,
+        request: WebResourceRequest,
+        initialHost: String? = null,
+        currentPageHost: String? = null,
+        onCrossHostFailure: (String) -> Unit = {},
+    ): WebResourceResponse? {
         val url = request.url
         if (url.scheme != "http" && url.scheme != "https") return null
         if (!request.method.equals("GET", ignoreCase = true)) return null
@@ -140,7 +155,25 @@ object WebViewDnsInterceptor {
             }
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e) { "WebView DNS request failed for $url" }
-            if (request.isForMainFrame) {
+            val host = url.host
+            if (request.isForMainFrame && host != null && currentPageHost != null &&
+                !host.equals(initialHost, ignoreCase = true) &&
+                !host.equals(currentPageHost, ignoreCase = true)
+            ) {
+                // A navigation away from the page being read (ad redirects do
+                // this constantly) failed. Answering with an error page would
+                // destroy the page the user is on; 204 tells WebView to stay
+                // where it is. Nothing falls back to the system DNS.
+                onCrossHostFailure(host)
+                WebResourceResponse(
+                    "text/plain",
+                    "utf-8",
+                    204,
+                    "No Content",
+                    emptyMap(),
+                    ByteArrayInputStream(ByteArray(0)),
+                )
+            } else if (request.isForMainFrame) {
                 mainFrameErrorResponse(url.toString(), e)
             } else {
                 WebResourceResponse(
@@ -167,9 +200,21 @@ object WebViewDnsInterceptor {
     ): okhttp3.Response {
         return try {
             client.newCall(request).execute()
-        } catch (e: EchRejectedException) {
-            if (host == null) throw e
-            EchTls.markRejected(host)
+        } catch (e: IOException) {
+            // Only GETs are intercepted, so one retry is safe. Retry plain
+            // when ECH was actually applied to this host and the failure
+            // looks like the server refusing it: an explicit rejection
+            // (possibly wrapped by OkHttp), a handshake failure, or the
+            // connection simply being closed. Explicit rejections suppress
+            // ECH for a while; vaguer failures only long enough for this
+            // retry, so a filtered host is not left sending clear SNI.
+            if (host == null || !EchTls.wasApplied(host)) throw e
+            val rejected = generateSequence(e as Throwable) { it.cause }
+                .any { it is EchRejectedException }
+            when {
+                rejected || e is SSLHandshakeException -> EchTls.markRejected(host)
+                else -> EchTls.markRejected(host, ttlMs = 60_000L)
+            }
             client.newCall(request).execute()
         }
     }
@@ -198,7 +243,7 @@ object WebViewDnsInterceptor {
             <p>Halaman ini gagal dimuat lewat DNS pilihan di aplikasi: koneksinya
             ditutup di tengah jalan. Kemungkinan jaringan atau ISP kamu memutus
             koneksi ke situs ini.</p>
-            <p>Alamat: <code>${escapeHtml(url)}</code></p>
+            <p>Alamat: <code>${escapeHtml(url.take(200))}${if (url.length > 200) "…" else ""}</code></p>
             <p><a class="button" href="$OPEN_IN_BROWSER_URL">Buka di browser asli</a></p>
             <h2>Coba ini:</h2>
             <ul>

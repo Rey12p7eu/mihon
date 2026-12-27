@@ -56,8 +56,20 @@ object EchTls {
     /** Hosts whose ECH handshake was rejected; skip ECH for them for a while. */
     private val rejectedUntil = ConcurrentHashMap<String, Long>()
 
-    fun markRejected(hostname: String) {
-        rejectedUntil[hostname.lowercase()] = System.currentTimeMillis() + REJECTED_TTL_MS
+    /** Hosts we recently handed an ECH config to, so failures can be retried plain. */
+    private val appliedAt = ConcurrentHashMap<String, Long>()
+
+    fun markApplied(hostname: String) {
+        appliedAt[hostname.lowercase()] = System.currentTimeMillis()
+    }
+
+    fun wasApplied(hostname: String): Boolean {
+        val at = appliedAt[hostname.lowercase()] ?: return false
+        return System.currentTimeMillis() - at < APPLIED_WINDOW_MS
+    }
+
+    fun markRejected(hostname: String, ttlMs: Long = REJECTED_TTL_MS) {
+        rejectedUntil[hostname.lowercase()] = System.currentTimeMillis() + ttlMs
         logcat(LogPriority.WARN) { "ECH rejected for $hostname, retrying without ECH" }
     }
 
@@ -71,6 +83,7 @@ object EchTls {
     }
 
     private const val REJECTED_TTL_MS = 10 * 60 * 1000L
+    private const val APPLIED_WINDOW_MS = 60 * 1000L
 }
 
 /**
@@ -182,6 +195,7 @@ private class EchSocketFactory(
             try {
                 resolver.lookup(host, port)?.let { config ->
                     Conscrypt.setEchConfigList(sslSocket, config)
+                    EchTls.markApplied(host)
                     logcat(LogPriority.DEBUG) { "ECH config applied for $host" }
                 }
             } catch (e: Exception) {

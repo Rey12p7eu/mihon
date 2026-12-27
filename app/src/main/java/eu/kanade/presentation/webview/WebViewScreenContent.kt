@@ -2,6 +2,8 @@ package eu.kanade.presentation.webview
 
 import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
+import android.os.Handler
+import android.os.Looper
 import android.os.Message
 import android.webkit.JsPromptResult
 import android.webkit.JsResult
@@ -105,6 +107,10 @@ fun WebViewScreenContent(
     val scope = rememberCoroutineScope()
 
     var currentUrl by remember { mutableStateOf(url) }
+    // Last page that actually finished loading; a failed navigation away
+    // from it (ad redirect) must not replace it with an error page.
+    var lastGoodUrl by remember { mutableStateOf<String?>(null) }
+    var lastBlockedToastAt by remember { mutableStateOf(0L) }
     var showCloudflareHelp by remember { mutableStateOf(false) }
     var isActive by remember { mutableStateOf(true) }
 
@@ -129,6 +135,9 @@ fun WebViewScreenContent(
 
             override fun onPageFinished(view: WebView, url: String?) {
                 super.onPageFinished(view, url)
+                if (url != null && (url.startsWith("http://") || url.startsWith("https://"))) {
+                    lastGoodUrl = url
+                }
                 scope.launch {
                     val html = view.getHtml()
                     showCloudflareHelp = "window._cf_chl_opt" in html || "Ray ID is" in html
@@ -187,8 +196,31 @@ fun WebViewScreenContent(
                 // Force the in-app browser through the DNS provider selected
                 // in Settings; WebView would otherwise use the system DNS.
                 if (networkHelper.isDnsEnabled) {
-                    WebViewDnsInterceptor.intercept(networkHelper.webViewClient, request)
-                        ?.let { return it }
+                    WebViewDnsInterceptor.intercept(
+                        networkHelper.webViewClient,
+                        request,
+                        initialHost = headersHost,
+                        currentPageHost = lastGoodUrl?.toUri()?.host,
+                        onCrossHostFailure = { host ->
+                            // Called off the UI thread; restore the visible
+                            // URL and tell the user, throttled so ad scripts
+                            // retrying in a loop cannot spam toasts.
+                            Handler(Looper.getMainLooper()).post {
+                                lastGoodUrl?.let {
+                                    currentUrl = it
+                                    onUrlChange(it)
+                                }
+                                val now = System.currentTimeMillis()
+                                if (now - lastBlockedToastAt > 10_000L) {
+                                    lastBlockedToastAt = now
+                                    context.toast(
+                                        "Navigasi ke $host gagal, tetap di halaman ini",
+                                        Toast.LENGTH_LONG,
+                                    )
+                                }
+                            }
+                        },
+                    )?.let { return it }
                 }
                 return super.shouldInterceptRequest(view, request)
             }
