@@ -2,9 +2,11 @@ package eu.kanade.presentation.webview
 
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
+import eu.kanade.tachiyomi.network.EchTls
 import logcat.LogPriority
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import org.conscrypt.EchRejectedException
 import tachiyomi.core.common.util.system.logcat
 import java.io.ByteArrayInputStream
 
@@ -32,6 +34,9 @@ import java.io.ByteArrayInputStream
  * domain cannot silently leak back to the system DNS.
  */
 object WebViewDnsInterceptor {
+
+    /** Link target of the error page button; handled in shouldOverrideUrlLoading. */
+    const val OPEN_IN_BROWSER_URL = "mirza-open-browser://open"
 
     private val STRIPPED_REQUEST_HEADERS = setOf(
         // OkHttp sets these itself.
@@ -107,7 +112,7 @@ object WebViewDnsInterceptor {
             } else {
                 client
             }
-            effectiveClient.newCall(okRequest).execute().use { response ->
+            executeWithEchRetry(effectiveClient, okRequest, url.host).use { response ->
                 // Buffer the whole body here: a raw stream that fails
                 // mid-read surfaces in WebView as a bare
                 // ERR_CONNECTION_CLOSED, while reading it now turns the
@@ -150,6 +155,25 @@ object WebViewDnsInterceptor {
         }
     }
 
+    /**
+     * The server rejected our ECH config (for example it rotated keys since
+     * the DNS answer was cached). Mark the host so the retry, and later
+     * connections for a while, go without ECH instead of failing outright.
+     */
+    private fun executeWithEchRetry(
+        client: OkHttpClient,
+        request: Request,
+        host: String?,
+    ): okhttp3.Response {
+        return try {
+            client.newCall(request).execute()
+        } catch (e: EchRejectedException) {
+            if (host == null) throw e
+            EchTls.markRejected(host)
+            client.newCall(request).execute()
+        }
+    }
+
     private fun mainFrameErrorResponse(url: String, error: Exception): WebResourceResponse {
         val detail = listOfNotNull(error.javaClass.simpleName, error.message)
             .joinToString(": ")
@@ -164,6 +188,9 @@ object WebViewDnsInterceptor {
             body { font-family: sans-serif; margin: 24px; line-height: 1.5; }
             code { word-break: break-all; }
             .detail { color: #666; font-size: 0.85em; }
+            .button { display: inline-block; margin: 12px 0; padding: 12px 20px;
+              background: #1565c0; color: #fff; border-radius: 8px;
+              text-decoration: none; font-weight: bold; }
             </style>
             </head>
             <body>
@@ -172,6 +199,7 @@ object WebViewDnsInterceptor {
             ditutup di tengah jalan. Kemungkinan jaringan atau ISP kamu memutus
             koneksi ke situs ini.</p>
             <p>Alamat: <code>${escapeHtml(url)}</code></p>
+            <p><a class="button" href="$OPEN_IN_BROWSER_URL">Buka di browser asli</a></p>
             <h2>Coba ini:</h2>
             <ul>
             <li>Ganti DNS di Pengaturan &gt; Lanjutan, lalu muat ulang halaman ini.</li>

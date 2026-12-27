@@ -12,6 +12,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 
 ## [Unreleased]
 ### Fixed
+- The in-app browser now hides the site name from the network (ECH) when the selected DNS supports it, so sites cut by SNI filtering can load; the error page also gained an open-in-browser button
 - Fixed the in-app browser failing to load some sites through the selected DNS; when a connection is cut it now explains why in Indonesian instead of showing a raw error
 
 ### Changed

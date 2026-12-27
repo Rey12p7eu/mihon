@@ -49,6 +49,9 @@ dependencies {
 
     implementation(libs.jsoup)
 
+    // ECH for the in-app browser client on Android < 17 (see EchTls.kt)
+    implementation(libs.conscrypt)
+
     // Sort
     implementation(libs.natural.comparator)
 

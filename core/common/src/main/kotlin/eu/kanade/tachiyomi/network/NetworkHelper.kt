@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.network
 
 import android.content.Context
+import android.os.Build
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -114,7 +115,10 @@ class NetworkHelper(
      * intercepting a WebView request must never spawn another WebView.
      */
     val webViewClient: OkHttpClient by lazy {
-        clientBuilder().build()
+        val client = clientBuilder().build()
+        // Android 17+ applies ECH itself through OkHttp; below that, add it
+        // via standalone Conscrypt so the SNI is not visible to the network.
+        if (Build.VERSION.SDK_INT < 37) client.withEch() else client
     }
 
     /**

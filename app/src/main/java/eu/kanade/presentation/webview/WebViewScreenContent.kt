@@ -156,6 +156,16 @@ fun WebViewScreenContent(
                 // Ignore intents urls
                 if (url.startsWith("intent://")) return true
 
+                // Button on the DNS error page: open the page that failed
+                // (kept in currentUrl, never taken from the link itself) in
+                // the real browser, whose ECH may get past an SNI filter.
+                if (url == WebViewDnsInterceptor.OPEN_IN_BROWSER_URL) {
+                    if (currentUrl.startsWith("http://") || currentUrl.startsWith("https://")) {
+                        onOpenInBrowser(currentUrl)
+                    }
+                    return true
+                }
+
                 // Only send source headers to the source itself
                 if (!request.url.host.equals(headersHost, ignoreCase = true)) return false
 

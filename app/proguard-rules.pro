@@ -91,3 +91,10 @@
     public <init>();
     public void destroy();
 }
+
+# Conscrypt reads the ECH network security policy from the trust manager
+# reflectively by this exact method name (see EchTls.kt).
+-keepclassmembers class eu.kanade.tachiyomi.network.** {
+    public org.conscrypt.NetworkSecurityPolicy getNetworkSecurityPolicy();
+    public void checkServerTrusted(java.security.cert.X509Certificate[], java.lang.String, java.lang.String);
+}
