@@ -1,3 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
-<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
-    android:src="@drawable/ic_launcher_artwork"/>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer book leaves -->
+    <path
+        android:pathData="M25,37 L30,35 L30,72 L25,74 Z"
+        android:fillColor="#6D9B7B"/>
+    <path
+        android:pathData="M83,37 L78,35 L78,72 L83,74 Z"
+        android:fillColor="#6D9B7B"/>
+    <!-- Inner cream book pages -->
+    <path
+        android:pathData="M30,33 L35,31 L35,70 L30,72 Z"
+        android:fillColor="#F6F7F3"/>
+    <path
+        android:pathData="M78,33 L73,31 L73,70 L78,72 Z"
+        android:fillColor="#F6F7F3"/>
+    <!-- Origami M legs -->
+    <path
+        android:pathData="M35,28 L44,41 L44,72 L35,77 Z"
+        android:fillColor="#8FB89A"/>
+    <path
+        android:pathData="M73,28 L64,41 L64,72 L73,77 Z"
+        android:fillColor="#7AA888"/>
+    <!-- Origami M center V arms -->
+    <path
+        android:pathData="M35,28 L54,54 L54,67 L44,53 L44,41 Z"
+        android:fillColor="#A4C9AE"/>
+    <path
+        android:pathData="M73,28 L54,54 L54,67 L64,53 L64,41 Z"
+        android:fillColor="#6A9978"/>
+    <!-- Top origami cream folds -->
+    <path
+        android:pathData="M35,28 L54,44 L54,54 Z"
+        android:fillColor="#F6F7F3"/>
+    <path
+        android:pathData="M73,28 L54,44 L54,54 Z"
+        android:fillColor="#E8EFE9"/>
+</vector>
