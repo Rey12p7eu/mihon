@@ -23,13 +23,17 @@ import java.io.ByteArrayInputStream
  * - WebSocket (ws/wss) connections are never intercepted.
  * - Service worker fetches may bypass interception on some WebView versions.
  *
+ * Main-frame redirects are handed back to WebView instead of being followed
+ * silently, so the visible URL and the base for relative resources stay
+ * correct and the redirect target is intercepted again on its own.
+ *
  * When a GET request fails through the DNS-configured client we return an
  * error response instead of falling back to WebView networking, so a blocked
  * domain cannot silently leak back to the system DNS.
  */
 object WebViewDnsInterceptor {
 
-    private val STRIPPED_HEADERS = setOf(
+    private val STRIPPED_REQUEST_HEADERS = setOf(
         // OkHttp sets these itself.
         "host",
         "content-length",
@@ -39,6 +43,32 @@ object WebViewDnsInterceptor {
         // Cookies come from the shared AndroidCookieJar/CookieManager instead,
         // forwarding WebView's copy too would send them twice.
         "cookie",
+        // Chromium client hints and the WebView marker would describe a
+        // browser that is not the one actually sending this request.
+        "x-requested-with",
+    )
+
+    private val STRIPPED_RESPONSE_HEADERS = setOf(
+        // Hop-by-hop headers describe the OkHttp connection, not the
+        // response WebView is about to read; forwarding them can make
+        // Chromium close the load with ERR_CONNECTION_CLOSED.
+        "transfer-encoding",
+        "connection",
+        "keep-alive",
+        "proxy-connection",
+        "te",
+        "trailer",
+        "upgrade",
+        // The body is buffered and already decompressed by OkHttp, so the
+        // original length and encoding no longer describe it.
+        "content-length",
+        "content-encoding",
+        // Points at the origin's other endpoints; WebView must not wander
+        // off to them outside the selected DNS.
+        "alt-svc",
+        // Already stored by AndroidCookieJar; a joined Set-Cookie header
+        // would be invalid anyway.
+        "set-cookie",
     )
 
     fun intercept(client: OkHttpClient, request: WebResourceRequest): WebResourceResponse? {
@@ -53,7 +83,10 @@ object WebViewDnsInterceptor {
                 .url(url.toString())
                 .apply {
                     request.requestHeaders.forEach { (name, value) ->
-                        if (name.lowercase() !in STRIPPED_HEADERS) {
+                        val lowerName = name.lowercase()
+                        // sec-ch-ua, sec-ch-ua-mobile, sec-ch-ua-platform and
+                        // any high-entropy variants Chromium may add later.
+                        if (lowerName !in STRIPPED_REQUEST_HEADERS && !lowerName.startsWith("sec-ch-ua")) {
                             try {
                                 header(name, value)
                             } catch (_: IllegalArgumentException) {
@@ -63,42 +96,112 @@ object WebViewDnsInterceptor {
                     }
                 }
                 .build()
-            val response = client.newCall(okRequest).execute()
-            val body = response.body
-            val contentType = body.contentType()
-            val mimeType = contentType?.let { "${it.type}/${it.subtype}" }
-                ?: if (request.isForMainFrame) "text/html" else "application/octet-stream"
-            val encoding = contentType?.charset()?.name() ?: "utf-8"
-            val headers = response.headers
-                .groupBy({ it.first }, { it.second })
-                // Already stored by AndroidCookieJar; a joined Set-Cookie
-                // header would be invalid anyway.
-                .filterKeys { !it.equals("Set-Cookie", ignoreCase = true) }
-                .mapValues { (_, values) -> values.joinToString(", ") }
-            val reason = response.message
-                .filter { it.code in 32..126 }
-                .ifBlank { "HTTP ${response.code}" }
-            WebResourceResponse(
-                mimeType,
-                encoding,
-                response.code,
-                reason,
-                headers,
-                body.byteStream(),
-            )
+            // The derived client shares the cookie jar, connection pool and
+            // DNS configuration, so cookies set by a redirect response are
+            // still stored even though WebView performs the navigation.
+            val effectiveClient = if (request.isForMainFrame) {
+                client.newBuilder()
+                    .followRedirects(false)
+                    .followSslRedirects(false)
+                    .build()
+            } else {
+                client
+            }
+            effectiveClient.newCall(okRequest).execute().use { response ->
+                // Buffer the whole body here: a raw stream that fails
+                // mid-read surfaces in WebView as a bare
+                // ERR_CONNECTION_CLOSED, while reading it now turns the
+                // failure into the controlled error response below.
+                val contentType = response.body.contentType()
+                val bytes = response.body.bytes()
+                val mimeType = contentType?.let { "${it.type}/${it.subtype}" }
+                    ?: if (request.isForMainFrame) "text/html" else "application/octet-stream"
+                val encoding = contentType?.charset()?.name() ?: "utf-8"
+                val headers = response.headers
+                    .groupBy({ it.first }, { it.second })
+                    .filterKeys { it.lowercase() !in STRIPPED_RESPONSE_HEADERS }
+                    .mapValues { (_, values) -> values.joinToString(", ") }
+                val reason = response.message
+                    .filter { it.code in 32..126 }
+                    .ifBlank { "HTTP ${response.code}" }
+                WebResourceResponse(
+                    mimeType,
+                    encoding,
+                    response.code,
+                    reason,
+                    headers,
+                    ByteArrayInputStream(bytes),
+                )
+            }
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e) { "WebView DNS request failed for $url" }
-            WebResourceResponse(
-                "text/plain",
-                "utf-8",
-                502,
-                "Bad Gateway",
-                emptyMap(),
-                ByteArrayInputStream(
-                    "Request failed through the selected DNS provider: ${e.message}"
-                        .toByteArray(),
-                ),
-            )
+            if (request.isForMainFrame) {
+                mainFrameErrorResponse(url.toString(), e)
+            } else {
+                WebResourceResponse(
+                    "text/plain",
+                    "utf-8",
+                    502,
+                    "Bad Gateway",
+                    emptyMap(),
+                    ByteArrayInputStream("Gagal memuat lewat DNS pilihan.".toByteArray()),
+                )
+            }
         }
+    }
+
+    private fun mainFrameErrorResponse(url: String, error: Exception): WebResourceResponse {
+        val detail = listOfNotNull(error.javaClass.simpleName, error.message)
+            .joinToString(": ")
+        val html = """
+            <!DOCTYPE html>
+            <html lang="id">
+            <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Koneksi ditutup</title>
+            <style>
+            body { font-family: sans-serif; margin: 24px; line-height: 1.5; }
+            code { word-break: break-all; }
+            .detail { color: #666; font-size: 0.85em; }
+            </style>
+            </head>
+            <body>
+            <h1>Koneksi ditutup</h1>
+            <p>Halaman ini gagal dimuat lewat DNS pilihan di aplikasi: koneksinya
+            ditutup di tengah jalan. Kemungkinan jaringan atau ISP kamu memutus
+            koneksi ke situs ini.</p>
+            <p>Alamat: <code>${escapeHtml(url)}</code></p>
+            <h2>Coba ini:</h2>
+            <ul>
+            <li>Ganti DNS di Pengaturan &gt; Lanjutan, lalu muat ulang halaman ini.</li>
+            <li>Buka halaman ini di browser asli lewat menu di kanan atas.</li>
+            <li>Aktifkan Private DNS di pengaturan Android.</li>
+            </ul>
+            <p>Catatan: formulir login dan kiriman POST tidak bisa dialihkan lewat
+            DNS pilihan oleh Android, jadi bagian itu tetap memakai jaringan
+            WebView sendiri. Halaman ini sengaja tidak dialihkan diam-diam ke
+            DNS sistem.</p>
+            <p class="detail">Detail teknis: ${escapeHtml(detail)}</p>
+            </body>
+            </html>
+        """.trimIndent()
+        return WebResourceResponse(
+            "text/html",
+            "utf-8",
+            502,
+            "Bad Gateway",
+            emptyMap(),
+            ByteArrayInputStream(html.toByteArray()),
+        )
+    }
+
+    private fun escapeHtml(text: String): String {
+        return text
+            .replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace("\"", "&quot;")
+            .replace("'", "&#39;")
     }
 }

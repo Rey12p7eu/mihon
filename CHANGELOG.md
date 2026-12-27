@@ -11,6 +11,9 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - `Other` - for technical stuff.
 
 ## [Unreleased]
+### Fixed
+- Fixed the in-app browser failing to load some sites through the selected DNS; when a connection is cut it now explains why in Indonesian instead of showing a raw error
+
 ### Changed
 - Global search now defaults to all sources instead of pinned ones
 - The default theme is light again, and chapters open in downward scrolling mode by default
