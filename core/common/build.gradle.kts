@@ -49,7 +49,6 @@ dependencies {
 
     implementation(libs.jsoup)
 
-
     // Sort
     implementation(libs.natural.comparator)
 
