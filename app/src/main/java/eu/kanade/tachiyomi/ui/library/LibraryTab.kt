@@ -2,9 +2,19 @@ package eu.kanade.tachiyomi.ui.library
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.ReportDrawnWhen
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,6 +25,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAll
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.result.LocalResultEventBus
@@ -41,6 +52,7 @@ import mihon.core.navigation.MangaRoute
 import mihon.core.navigation.MigrationConfigRoute
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
+import mihon.icons.materialsymbols.roundedfilled.PlayArrow
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryManga
@@ -78,6 +90,14 @@ fun LibraryTab() {
             snackbarHostState.showSnackbar(context.stringResource(msgRes))
         }
         started
+    }
+
+    val resumeManga = remember(state.libraryData.favorites) {
+        state.libraryData.favorites
+            .filter { it.libraryManga.lastRead > 0L }
+            .maxByOrNull { it.libraryManga.lastRead }
+            ?.libraryManga
+            ?.manga
     }
 
     Scaffold(
@@ -130,6 +150,42 @@ fun LibraryTab() {
                     navigator.push(MigrationConfigRoute(selection.toList()))
                 },
             )
+        },
+        floatingActionButton = {
+            AnimatedVisibility(
+                visible = !state.isLoading &&
+                    !state.selectionMode &&
+                    state.searchQuery.isNullOrEmpty() &&
+                    resumeManga != null,
+                enter = fadeIn() + scaleIn(),
+                exit = fadeOut() + scaleOut(),
+            ) {
+                ExtendedFloatingActionButton(
+                    text = { Text(text = stringResource(MR.strings.action_resume)) },
+                    icon = {
+                        Icon(
+                            imageVector = MaterialSymbols.RoundedFilled.PlayArrow,
+                            contentDescription = null,
+                        )
+                    },
+                    onClick = {
+                        val targetManga = resumeManga ?: return@ExtendedFloatingActionButton
+                        scope.launch {
+                            val chapter = viewModel.getNextUnreadChapter(targetManga)
+                            if (chapter != null) {
+                                context.startActivity(
+                                    ReaderActivity.newIntent(context, chapter.mangaId, chapter.id),
+                                )
+                            } else {
+                                navigator.push(MangaRoute(targetManga.id))
+                            }
+                        }
+                    },
+                    shape = RoundedCornerShape(16.dp),
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                )
+            }
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { contentPadding ->
