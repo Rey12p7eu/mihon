@@ -191,8 +191,14 @@ fun MangaComfortableGridItem(
         onClick = onClick,
         onLongClick = onLongClick,
     ) {
-        Column {
+        Column(
+            modifier = Modifier
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .padding(6.dp),
+        ) {
             MangaGridCover(
+                modifier = Modifier.clip(RoundedCornerShape(12.dp)),
                 cover = {
                     MangaCover.Book(
                         modifier = Modifier
@@ -217,7 +223,7 @@ fun MangaComfortableGridItem(
                 },
             )
             GridItemTitle(
-                modifier = Modifier.padding(4.dp),
+                modifier = Modifier.padding(top = 8.dp, start = 2.dp, end = 2.dp, bottom = 2.dp),
                 title = title,
                 style = MaterialTheme.typography.titleSmall,
                 minLines = 2,
