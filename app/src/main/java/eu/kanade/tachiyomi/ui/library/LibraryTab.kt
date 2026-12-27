@@ -94,10 +94,12 @@ fun LibraryTab() {
 
     val resumeManga = remember(state.libraryData.favorites) {
         state.libraryData.favorites
-            .filter { it.libraryManga.lastRead > 0L }
-            .maxByOrNull { it.libraryManga.lastRead }
-            ?.libraryManga
-            ?.manga
+            .mapNotNull { item ->
+                val lastRead = item.libraryManga.lastRead ?: return@mapNotNull null
+                item.libraryManga.manga to lastRead
+            }
+            .maxByOrNull { it.second }
+            ?.first
     }
 
     Scaffold(
