@@ -257,7 +257,7 @@ object WebViewDnsInterceptor {
             .build()
         var currentUrl = url.toHttpUrlOrNull() ?: throw IOException("URL formulir tidak valid")
         var method = "POST"
-        var body = buildFormBody(enctype, fields)
+        var body: okhttp3.RequestBody? = buildFormBody(enctype, fields)
         repeat(MAX_FORM_REDIRECTS + 1) { hop ->
             val request = Request.Builder()
                 .url(currentUrl)

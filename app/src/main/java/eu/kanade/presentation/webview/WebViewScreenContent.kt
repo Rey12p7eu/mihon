@@ -365,10 +365,11 @@ fun WebViewScreenContent(
 
             override fun onReceivedError(
                 view: WebView,
-                request: WebResourceRequest,
-                error: WebResourceError,
+                request: WebResourceRequest?,
+                error: WebResourceError?,
             ) {
                 super.onReceivedError(view, request, error)
+                if (request == null || error == null) return
                 // Failures in WebView's own networking (POST submits and
                 // anything intercept cannot see) used to surface as a bare
                 // Chromium "Webpage not available" page. Replace it with
