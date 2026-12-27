@@ -351,8 +351,7 @@ private val spec = materialFadeThroughIn(
 
 private val TABS: List<TopLevelRoute> = listOf(
     TopLevelRoute.Library,
-    TopLevelRoute.Updates,
-    TopLevelRoute.History,
     TopLevelRoute.Browse,
+    TopLevelRoute.Updates,
     TopLevelRoute.More,
 )
