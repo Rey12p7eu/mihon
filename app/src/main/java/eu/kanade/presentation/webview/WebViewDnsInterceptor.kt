@@ -4,8 +4,13 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import eu.kanade.tachiyomi.network.EchTls
 import logcat.LogPriority
+import okhttp3.FormBody
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.conscrypt.EchRejectedException
 import tachiyomi.core.common.util.system.logcat
 import java.io.ByteArrayInputStream
@@ -219,10 +224,117 @@ object WebViewDnsInterceptor {
         }
     }
 
+    /** Result of replaying a main-frame form POST through the DNS client. */
+    class FormPostResult(
+        val finalUrl: String,
+        val mimeType: String,
+        val encoding: String,
+        val body: ByteArray,
+    )
+
+    /**
+     * Replays a same-origin main-frame form POST through the DNS-configured
+     * (and ECH-capable) client. Android never exposes POST bodies to
+     * shouldInterceptRequest, so without this a login submit always goes
+     * through WebView's own networking with clear SNI and an SNI-filtering
+     * ISP cuts it, surfacing as a bare ERR_CONNECTION_CLOSED.
+     *
+     * Redirects are followed manually so 301/302/303 turn the POST into a
+     * GET like a browser does, and every hop stays on the selected DNS.
+     * Field values are only used to build the request body; they are never
+     * logged.
+     */
+    fun executeFormPost(
+        client: OkHttpClient,
+        url: String,
+        enctype: String,
+        fields: List<Pair<String, String>>,
+        userAgent: String?,
+    ): FormPostResult {
+        val noRedirectClient = client.newBuilder()
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .build()
+        var currentUrl = url.toHttpUrlOrNull() ?: throw IOException("URL formulir tidak valid")
+        var method = "POST"
+        var body = buildFormBody(enctype, fields)
+        repeat(MAX_FORM_REDIRECTS + 1) { hop ->
+            val request = Request.Builder()
+                .url(currentUrl)
+                .method(method, body)
+                .apply {
+                    if (!userAgent.isNullOrBlank()) header("User-Agent", userAgent)
+                }
+                .build()
+            executeWithEchRetry(noRedirectClient, request, currentUrl.host).use { response ->
+                val location = response.header("Location")
+                if (response.code in REDIRECT_CODES && location != null && hop < MAX_FORM_REDIRECTS) {
+                    val next = currentUrl.resolve(location)
+                        ?: throw IOException("Alamat pengalihan tidak valid")
+                    if (response.code == 307 || response.code == 308) {
+                        // Method and body are preserved.
+                        body = buildFormBody(enctype, fields)
+                    } else {
+                        method = "GET"
+                        body = null
+                    }
+                    currentUrl = next
+                } else {
+                    val contentType = response.body.contentType()
+                    return FormPostResult(
+                        finalUrl = currentUrl.toString(),
+                        mimeType = contentType?.let { "${it.type}/${it.subtype}" } ?: "text/html",
+                        encoding = contentType?.charset()?.name() ?: "utf-8",
+                        body = response.body.bytes(),
+                    )
+                }
+            }
+        }
+        throw IOException("Terlalu banyak pengalihan")
+    }
+
+    private fun buildFormBody(
+        enctype: String,
+        fields: List<Pair<String, String>>,
+    ): okhttp3.RequestBody = when {
+        enctype.equals("multipart/form-data", ignoreCase = true) ->
+            MultipartBody.Builder()
+                .setType(MultipartBody.FORM)
+                .apply { fields.forEach { (name, value) -> addFormDataPart(name, value) } }
+                .build()
+        enctype.equals("text/plain", ignoreCase = true) ->
+            fields.joinToString("\r\n") { (name, value) -> "$name=$value" }
+                .toRequestBody("text/plain".toMediaType())
+        else ->
+            FormBody.Builder()
+                .apply { fields.forEach { (name, value) -> add(name, value) } }
+                .build()
+    }
+
+    private const val MAX_FORM_REDIRECTS = 10
+    private val REDIRECT_CODES = setOf(301, 302, 303, 307, 308)
+
     private fun mainFrameErrorResponse(url: String, error: Exception): WebResourceResponse {
+        return WebResourceResponse(
+            "text/html",
+            "utf-8",
+            502,
+            "Bad Gateway",
+            emptyMap(),
+            ByteArrayInputStream(mainFrameErrorHtml(url, error).toByteArray()),
+        )
+    }
+
+    /**
+     * The Indonesian error page for a failed main-frame load, shared by the
+     * intercept path and onReceivedError so WebView's own networking
+     * failures (which intercept cannot see, e.g. POST) never surface as a
+     * bare Chromium error page.
+     */
+    fun mainFrameErrorHtml(url: String, error: Throwable): String {
         val detail = listOfNotNull(error.javaClass.simpleName, error.message)
             .joinToString(": ")
-        val html = """
+        return """
             <!DOCTYPE html>
             <html lang="id">
             <head>
@@ -251,22 +363,12 @@ object WebViewDnsInterceptor {
             <li>Buka halaman ini di browser asli lewat menu di kanan atas.</li>
             <li>Aktifkan Private DNS di pengaturan Android.</li>
             </ul>
-            <p>Catatan: formulir login dan kiriman POST tidak bisa dialihkan lewat
-            DNS pilihan oleh Android, jadi bagian itu tetap memakai jaringan
-            WebView sendiri. Halaman ini sengaja tidak dialihkan diam-diam ke
+            <p>Catatan: halaman ini sengaja tidak dialihkan diam-diam ke
             DNS sistem.</p>
             <p class="detail">Detail teknis: ${escapeHtml(detail)}</p>
             </body>
             </html>
         """.trimIndent()
-        return WebResourceResponse(
-            "text/html",
-            "utf-8",
-            502,
-            "Bad Gateway",
-            emptyMap(),
-            ByteArrayInputStream(html.toByteArray()),
-        )
     }
 
     private fun escapeHtml(text: String): String {
