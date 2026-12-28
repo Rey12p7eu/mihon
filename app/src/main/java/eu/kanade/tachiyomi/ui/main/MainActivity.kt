@@ -91,7 +91,6 @@ import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.isBenchmarkBuildType
 import eu.kanade.tachiyomi.util.system.isNavigationBarNeedsScrim
-import eu.kanade.tachiyomi.util.system.updaterEnabled
 import eu.kanade.tachiyomi.util.view.setComposeContent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.awaitClose
@@ -120,7 +119,6 @@ import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
 import mihon.core.navigation.Navigator
 import mihon.core.navigation.NavigatorDisplay
-import mihon.core.navigation.NewUpdateRoute
 import mihon.core.navigation.OnboardingRoute
 import mihon.core.navigation.RestoreBackupRoute
 import mihon.core.navigation.SupportUsRoute
@@ -142,7 +140,6 @@ import soup.compose.material.motion.animation.rememberSlideDistance
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.library.service.LibraryPreferences
-import tachiyomi.domain.release.interactor.GetApplicationRelease
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
@@ -429,45 +426,6 @@ class MainActivity : BaseActivity() {
 
     @Composable
     private fun CheckForUpdates() {
-        val context = LocalContext.current
-        val navigator = LocalNavigator.current
-
-        // App updates
-        LaunchedEffect(Unit) {
-            if (!updaterEnabled) return@LaunchedEffect
-            var lastCheck: Long? = null
-            // The app can stay open for days now, so a cold start alone rarely checks.
-            // Elapsed realtime keeps counting while the device sleeps, unlike the monotonic clock.
-            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                while (true) {
-                    lastCheck?.let {
-                        delay(it + APP_UPDATE_CHECK_INTERVAL.inWholeMilliseconds - SystemClock.elapsedRealtime())
-                    }
-                    lastCheck = SystemClock.elapsedRealtime()
-                    try {
-                        val result = context.appGraph.updateChecker.checkForUpdate()
-                        if (
-                            result is GetApplicationRelease.Result.NewUpdate &&
-                            result.release.version != preferences.skippedAppUpdate.get() &&
-                            navigator.routes.none { it is NewUpdateRoute }
-                        ) {
-                            val updateRoute = NewUpdateRoute(
-                                versionName = result.release.version,
-                                changelogInfo = result.release.info,
-                                releaseLink = result.release.releaseLink,
-                                downloadLink = result.release.downloadLink,
-                            )
-                            navigator.push(updateRoute)
-                        }
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        logcat(LogPriority.ERROR, e)
-                    }
-                }
-            }
-        }
-
         // Extensions updates
         LaunchedEffect(Unit) {
             try {
@@ -750,4 +708,3 @@ private const val SPLASH_MAX_DURATION = 5000 // ms
 private const val SPLASH_EXIT_ANIM_DURATION = 400L // ms
 
 private val MIGRATING_SCREEN_MIN_DURATION = 1.seconds
-private val APP_UPDATE_CHECK_INTERVAL = 6.hours
