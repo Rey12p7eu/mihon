@@ -27,12 +27,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
-import mihon.core.navigation.AboutRoute
 import mihon.core.navigation.CategoryRoute
 import mihon.core.navigation.DownloadQueueRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.StatsRoute
-import mihon.core.navigation.SupportUsRoute
 import mihon.presentation.core.util.isTabletUi
 
 @Composable
@@ -44,8 +42,6 @@ fun MoreTab() {
     val downloadQueueState by viewModel.downloadQueueState.collectAsState()
     MoreScreen(
         downloadQueueStateProvider = { downloadQueueState },
-        downloadedOnly = viewModel.downloadedOnly,
-        onDownloadedOnlyChange = { viewModel.downloadedOnly = it },
         incognitoMode = viewModel.incognitoMode,
         onIncognitoModeChange = { viewModel.incognitoMode = it },
         onClickHistory = { resultBus.sendResult(result = TabEvent.History) },
@@ -56,8 +52,6 @@ fun MoreTab() {
             navigator.openSettings(SettingsDataScreen, isTabletUi)
         },
         onClickSettings = { navigator.openSettings(twoPane = isTabletUi) },
-        onClickSupport = { navigator.push(SupportUsRoute) },
-        onClickAbout = { navigator.openSettings(AboutRoute, isTabletUi) },
     )
 
     ResultEffect<Unit>(resultKey = TopLevelRoute.More.reselectEventKey) {
@@ -73,7 +67,6 @@ class MoreViewModel(
     preferences: BasePreferences,
 ) : ViewModel() {
 
-    var downloadedOnly by preferences.downloadedOnly.asState(viewModelScope)
     var incognitoMode by preferences.incognitoMode.asState(viewModelScope)
 
     private var _downloadQueueState: MutableStateFlow<DownloadQueueState> = MutableStateFlow(DownloadQueueState.Stopped)
