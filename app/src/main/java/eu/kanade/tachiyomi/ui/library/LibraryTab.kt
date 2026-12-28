@@ -118,7 +118,7 @@ fun LibraryTab() {
                 onClickFilter = viewModel::showSettingsDialog,
                 onClickRefresh = { scope.launch { val _ = onClickRefresh(state.activeCategory) } },
                 onClickGlobalUpdate = { scope.launch { val _ = onClickRefresh(null) } },
-              searchQuery = state.searchQuery,
+                searchQuery = state.searchQuery,
                 onSearchQueryChange = viewModel::search,
                 // For scroll overlay when no tab
                 scrollBehavior = scrollBehavior.takeIf { !state.showCategoryTabs },
