@@ -49,7 +49,6 @@ import mihon.core.navigation.CategoryRoute
 import mihon.core.navigation.GlobalSearchRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
-import mihon.core.navigation.MigrationConfigRoute
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
@@ -119,19 +118,7 @@ fun LibraryTab() {
                 onClickFilter = viewModel::showSettingsDialog,
                 onClickRefresh = { scope.launch { val _ = onClickRefresh(state.activeCategory) } },
                 onClickGlobalUpdate = { scope.launch { val _ = onClickRefresh(null) } },
-                onClickOpenRandomManga = {
-                    scope.launch {
-                        val randomItem = viewModel.getRandomLibraryItemForCurrentCategory()
-                        if (randomItem != null) {
-                            navigator.push(MangaRoute(randomItem.libraryManga.manga.id))
-                        } else {
-                            snackbarHostState.showSnackbar(
-                                context.stringResource(MR.strings.information_no_entries_found),
-                            )
-                        }
-                    }
-                },
-                searchQuery = state.searchQuery,
+              searchQuery = state.searchQuery,
                 onSearchQueryChange = viewModel::search,
                 // For scroll overlay when no tab
                 scrollBehavior = scrollBehavior.takeIf { !state.showCategoryTabs },
@@ -146,11 +133,6 @@ fun LibraryTab() {
                 onDownloadClicked = viewModel::performDownloadAction
                     .takeIf { state.selectedManga.fastAll { !it.isLocal() } },
                 onDeleteClicked = viewModel::openDeleteMangaDialog,
-                onMigrateClicked = {
-                    val selection = state.selection
-                    viewModel.clearSelection()
-                    navigator.push(MigrationConfigRoute(selection.toList()))
-                },
             )
         },
         floatingActionButton = {
