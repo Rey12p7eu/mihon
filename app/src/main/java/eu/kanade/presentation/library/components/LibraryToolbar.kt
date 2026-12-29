@@ -92,7 +92,7 @@ private fun LibraryRegularToolbar(
                     }
                 }
                 Text(
-                    text = "Matcha Studio",
+                    text = "Chroma Slate",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
