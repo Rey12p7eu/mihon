@@ -4,39 +4,29 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Outer book leaves -->
+    <!-- Top isometric book-spine cap (left and right planes) -->
     <path
-        android:pathData="M25,37 L30,35 L30,72 L25,74 Z"
-        android:fillColor="#6D9B7B"/>
+        android:pathData="M26,34 L34,29 L54,41 L46,46 Z"
+        android:fillColor="#F8FAFC"/>
     <path
-        android:pathData="M83,37 L78,35 L78,72 L83,74 Z"
-        android:fillColor="#6D9B7B"/>
-    <!-- Inner cream book pages -->
+        android:pathData="M82,34 L74,29 L54,41 L62,46 Z"
+        android:fillColor="#E2E8F0"/>
+    <!-- Outer vertical M pillars -->
     <path
-        android:pathData="M30,33 L35,31 L35,70 L30,72 Z"
-        android:fillColor="#F6F7F3"/>
+        android:pathData="M26,34 L35,39.5 L35,76 L26,70.5 Z"
+        android:fillColor="#E2E8F0"/>
     <path
-        android:pathData="M78,33 L73,31 L73,70 L78,72 Z"
-        android:fillColor="#F6F7F3"/>
-    <!-- Origami M legs -->
+        android:pathData="M82,34 L73,39.5 L73,76 L82,70.5 Z"
+        android:fillColor="#CBD5E1"/>
+    <!-- Inner architectural M arms -->
     <path
-        android:pathData="M35,28 L44,41 L44,72 L35,77 Z"
-        android:fillColor="#8FB89A"/>
+        android:pathData="M35,39.5 L52.5,50 L52.5,79 L44.5,74 L44.5,55 L35,49.5 Z"
+        android:fillColor="#94A3B8"/>
     <path
-        android:pathData="M73,28 L64,41 L64,72 L73,77 Z"
-        android:fillColor="#7AA888"/>
-    <!-- Origami M center V arms -->
+        android:pathData="M73,39.5 L55.5,50 L55.5,79 L63.5,74 L63.5,55 L73,49.5 Z"
+        android:fillColor="#64748B"/>
+    <!-- Mineral Teal center spine crease -->
     <path
-        android:pathData="M35,28 L54,54 L54,67 L44,53 L44,41 Z"
-        android:fillColor="#A4C9AE"/>
-    <path
-        android:pathData="M73,28 L54,54 L54,67 L64,53 L64,41 Z"
-        android:fillColor="#6A9978"/>
-    <!-- Top origami cream folds -->
-    <path
-        android:pathData="M35,28 L54,44 L54,54 Z"
-        android:fillColor="#F6F7F3"/>
-    <path
-        android:pathData="M73,28 L54,44 L54,54 Z"
-        android:fillColor="#E8EFE9"/>
+        android:pathData="M52.5,41 L55.5,41 L55.5,80 L52.5,80 Z"
+        android:fillColor="#14B8A6"/>
 </vector>
