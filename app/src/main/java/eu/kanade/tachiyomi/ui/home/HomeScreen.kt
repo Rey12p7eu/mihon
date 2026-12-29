@@ -1,11 +1,31 @@
 package eu.kanade.tachiyomi.ui.home
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,14 +38,19 @@ import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
@@ -146,11 +171,14 @@ fun HomeScreen() {
         NavigationSuiteType.NavigationBar
     }
     val navigationSuiteState = rememberNavigationSuiteScaffoldState()
+    var bottomNavVisible by remember { mutableStateOf(true) }
+
     LaunchedEffect(navigationSuiteState, tabletUi) {
         if (tabletUi) navigationSuiteState.show()
     }
 
     ResultEffect<ShowBottomNavEvent> {
+        bottomNavVisible = tabletUi || it.visible
         if (tabletUi || it.visible) {
             navigationSuiteState.show()
         } else {
@@ -158,19 +186,8 @@ fun HomeScreen() {
         }
     }
 
-    NavigationSuiteScaffold(
-        navigationSuiteType = navigationSuiteType,
-        state = navigationSuiteState,
-        navigationSuiteColors = NavigationSuiteDefaults.colors(
-            navigationRailContainerColor = MaterialTheme.colorScheme
-                .surfaceColorAtElevation(3.dp),
-        ),
-        navigationItemVerticalArrangement = Arrangement.Center,
-        navigationItems = {
-            TABS.fastForEach { NavigationSuiteItem(it, tabNavigator, navigationSuiteType) }
-        },
-    ) {
-        val tabStateHolder = rememberSaveableStateHolder()
+    val tabStateHolder = rememberSaveableStateHolder()
+    val content: @Composable () -> Unit = {
         NavigatorDisplay(
             navigator = tabNavigator,
             entryDecorators = listOf(
@@ -208,6 +225,38 @@ fun HomeScreen() {
         )
     }
 
+    if (tabletUi) {
+        NavigationSuiteScaffold(
+            navigationSuiteType = navigationSuiteType,
+            state = navigationSuiteState,
+            navigationSuiteColors = NavigationSuiteDefaults.colors(
+                navigationRailContainerColor = MaterialTheme.colorScheme
+                    .surfaceColorAtElevation(3.dp),
+            ),
+            navigationItemVerticalArrangement = Arrangement.Center,
+            navigationItems = {
+                TABS.fastForEach { NavigationSuiteItem(it, tabNavigator, navigationSuiteType) }
+            },
+        ) {
+            content()
+        }
+    } else {
+        Box(modifier = Modifier.fillMaxSize()) {
+            content()
+            AnimatedVisibility(
+                visible = bottomNavVisible,
+                enter = slideInVertically { it } + fadeIn(),
+                exit = slideOutVertically { it } + fadeOut(),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+            ) {
+                ChromaFloatingNavCapsule(tabNavigator = tabNavigator)
+            }
+        }
+    }
+
     ResultEffect<TabEvent> {
         val route = when (it) {
             is TabEvent.Library -> {
@@ -229,6 +278,78 @@ fun HomeScreen() {
         }
         if (it is TabEvent.More && it.toDownloads) {
             navigator.push(DownloadQueueRoute)
+        }
+    }
+}
+
+@Composable
+private fun ChromaFloatingNavCapsule(
+    tabNavigator: Navigator,
+) {
+    val resultEventBus = LocalResultEventBus.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(64.dp)
+            .clip(RoundedCornerShape(32.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(32.dp))
+            .padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TABS.fastForEach { tab ->
+            val selected = tabNavigator.current == tab
+            val options = tab.options(selected)
+            val badge = tabBadge(tab)
+            val contentColor = if (selected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(24.dp))
+                    .clickable {
+                        if (!selected) {
+                            tabNavigator.replaceAll(tab)
+                        } else {
+                            resultEventBus.sendResult(
+                                resultKey = tab.reselectEventKey,
+                                result = Unit,
+                            )
+                        }
+                    }
+                    .padding(vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                BadgedBox(
+                    badge = {
+                        if (badge != null) {
+                            badge()
+                        }
+                    },
+                ) {
+                    Icon(
+                        painter = options.icon,
+                        contentDescription = options.title,
+                        tint = contentColor,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = options.title,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    color = contentColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
