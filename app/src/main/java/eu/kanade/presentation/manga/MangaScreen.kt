@@ -398,6 +398,9 @@ private fun MangaScreenSmallImpl(
                             onTrackingClicked = onTrackingClicked,
                             onEditIntervalClicked = onEditIntervalClicked,
                             onEditCategory = onEditCategoryClicked,
+                            hasUnreadChapters = state.hasUnreadChapters,
+                            hasReadChapters = state.hasReadChapters,
+                            onContinueReading = onContinueReading,
                         )
                     }
 
@@ -618,6 +621,9 @@ fun MangaScreenLargeImpl(
                             onTrackingClicked = onTrackingClicked,
                             onEditIntervalClicked = onEditIntervalClicked,
                             onEditCategory = onEditCategoryClicked,
+                            hasUnreadChapters = state.hasUnreadChapters,
+                            hasReadChapters = state.hasReadChapters,
+                            onContinueReading = onContinueReading,
                         )
                         ExpandableMangaDescription(
                             defaultExpandState = true,
