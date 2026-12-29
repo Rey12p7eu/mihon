@@ -60,6 +60,8 @@ internal fun LibraryComfortableGrid(
                 } else {
                     null
                 },
+                readCount = libraryItem.libraryManga.readCount,
+                totalChapters = libraryItem.libraryManga.totalChapters,
             )
         }
     }
